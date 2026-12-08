@@ -11,7 +11,16 @@ const PORT = process.env.PORT || 5000
 const JWT_SECRET = process.env.JWT_SECRET || 'stockify-dev-secret-jangan-dipakai-produksi'
 if (!process.env.JWT_SECRET) console.warn('⚠️ JWT_SECRET belum diisi di .env — memakai secret bawaan (khusus belajar).')
 
-app.use(cors())
+const allowedOrigins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim().replace(/\/+$/, ''))
+  .filter(Boolean)
+
+app.use(cors({
+  origin: allowedOrigins.length
+    ? (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin.replace(/\/+$/, '')))
+    : true,
+}))
 app.use(express.json())
 
 const mapKategori = (r) => ({ id: r.id, name: r.name, color: r.color, desc: r.description })

@@ -1,5 +1,5 @@
 // src/api.js
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '')
 
 let token = localStorage.getItem('stockify_token')
 
@@ -22,7 +22,11 @@ async function request(method, path, body) {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error('Tidak bisa menghubungi server. Pastikan backend menyala: npm.cmd run dev di folder server.')
+    throw new Error(
+      import.meta.env.DEV
+        ? 'Tidak bisa menghubungi server. Pastikan backend menyala: npm run dev di folder server.'
+        : 'Tidak bisa menghubungi server. Jika server baru bangun dari mode tidur, tunggu beberapa detik lalu coba lagi.'
+    )
   }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
