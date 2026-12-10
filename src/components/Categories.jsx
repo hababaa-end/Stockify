@@ -1,18 +1,18 @@
-// src/components/Categories.jsx — Distinct Category Icons + Clickable Filter Cards
+// src/components/Categories.jsx — Bespoke Duotone Emblems + Cohesive Editorial Cards
 import { useState } from 'react'
 import Icon from './Icon'
-import { getCategoryIcon } from '../categoryVisuals'
-import { PALET } from '../data/seed'
+import CategoryEmblem from './CategoryEmblem'
+import { THEME_PALETTE } from '../categoryVisuals'
 import { rupiah } from '../utils'
 
 function CategoryForm({ category, onSave, onClose }) {
   const [name, setName] = useState(category?.name ?? '')
   const [desc, setDesc] = useState(category?.desc ?? '')
-  const [color, setColor] = useState(category?.color ?? PALET[0])
+  const [color, setColor] = useState(category?.color ?? THEME_PALETTE[0].hex)
   const [error, setError] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
 
-  const previewIcon = getCategoryIcon({ id: category?.id, name, desc })
+  const previewCategory = { id: category?.id, name, desc, color }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -34,12 +34,10 @@ function CategoryForm({ category, onSave, onClose }) {
         <h3><Icon name="layers" size={17} /> {category ? 'Edit Kategori' : 'Tambah Kategori'}</h3>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 12, marginBottom: 16 }}>
-          <span className="cat-ico" style={{ background: color + '1a', color }}>
-            <Icon name={previewIcon} size={19} />
-          </span>
+          <CategoryEmblem category={previewCategory} size={44} />
           <div>
             <p className="cell-name">{name.trim() || 'Pratinjau Kategori'}</p>
-            <p className="cell-sub">Ikon otomatis menyesuaikan nama kategori</p>
+            <p className="cell-sub">Emblem otomatis menyesuaikan jenis kategori</p>
           </div>
         </div>
 
@@ -51,16 +49,17 @@ function CategoryForm({ category, onSave, onClose }) {
           Deskripsi
           <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Deskripsi singkat (opsional)" />
         </label>
-        <label>Warna Identitas</label>
+        <label>Aksen Tonal</label>
         <div className="swatches">
-          {PALET.map((w) => (
+          {THEME_PALETTE.map((w) => (
             <button
               type="button"
-              key={w}
-              className={`swatch ${color === w ? 'active' : ''}`}
-              style={{ background: w }}
-              onClick={() => setColor(w)}
-              aria-label={`Warna ${w}`}
+              key={w.hex}
+              className={`swatch ${color === w.hex ? 'active' : ''}`}
+              style={{ background: w.grad }}
+              onClick={() => setColor(w.hex)}
+              title={w.label}
+              aria-label={`Warna ${w.label}`}
             />
           ))}
         </div>
@@ -84,7 +83,7 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
       <div className="page-head">
         <div>
           <h1>Kategori Barang</h1>
-          <p>{categories.length} kategori · klik kartu untuk melihat produk dalam kategori tersebut</p>
+          <p>{categories.length} kategori · klik kartu untuk langsung memfilter produk</p>
         </div>
         {isAdmin && (
           <button className="btn btn-primary" onClick={() => setModal({})}>
@@ -98,7 +97,6 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
           const items = products.filter((p) => p.categoryId === c.id)
           const unit = items.reduce((s, p) => s + p.stock, 0)
           const nilai = items.reduce((s, p) => s + p.stock * p.price, 0)
-          const ico = getCategoryIcon(c)
 
           return (
             <div
@@ -108,9 +106,7 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
             >
               <div className="cat-card-top">
                 <div className="cat-card-head">
-                  <span className="cat-ico" style={{ background: c.color + '18', color: c.color, border: `1px solid ${c.color}30` }}>
-                    <Icon name={ico} size={20} />
-                  </span>
+                  <CategoryEmblem category={c} size={44} />
                   <h3>{c.name}</h3>
                 </div>
                 {isAdmin && (

@@ -1,9 +1,177 @@
-// src/components/Dashboard.jsx — Modern Logistics Bento Dashboard
+// src/components/Dashboard.jsx — Cohesive Obsidian + Warm Orange Bento + Gradient SVG Chart
+import { useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 import StockMeter from './StockMeter'
-import { getCategoryColor, getCategoryIcon } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
 import { rupiah, statusStok, tanggalJam } from '../utils'
+
+function ActivitySvgChart({ data }) {
+  const [hovered, setHovered] = useState(null)
+  const W = 560
+  const H = 200
+  const padL = 36
+  const padR = 14
+  const padT = 18
+  const padB = 28
+  const chartW = W - padL - padR
+  const chartH = H - padT - padB
+
+  const maxVal = Math.max(10, ...data.flatMap((d) => [d.masuk, d.keluar]))
+  const stepX = chartW / data.length
+  const yFor = (v) => padT + chartH - (v / maxVal) * chartH
+
+  // Smooth curve through net movement / incoming volume (ala Ref 2 Delivery Breakdown)
+  const pts = data.map((d, i) => ({
+    x: padL + stepX * i + stepX / 2,
+    yIn: yFor(d.masuk),
+    yOut: yFor(d.keluar),
+    yTotal: yFor(Math.max(d.masuk, d.keluar)),
+  }))
+
+  const smoothPath = (points, key) => {
+    if (points.length < 2) return ''
+    let d = `M ${points[0].x} ${points[0][key]}`
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i]
+      const p1 = points[i + 1]
+      const cx = (p0.x + p1.x) / 2
+      d += ` C ${cx} ${p0[key]}, ${cx} ${p1[key]}, ${p1.x} ${p1[key]}`
+    }
+    return d
+  }
+
+  const lineD = smoothPath(pts, 'yIn')
+  const areaD = lineD
+    ? `${lineD} L ${pts[pts.length - 1].x} ${padT + chartH} L ${pts[0].x} ${padT + chartH} Z`
+    : ''
+
+  const activeDay = hovered !== null ? data[hovered] : null
+
+  return (
+    <div className="svg-chart-shell">
+      <div className="chart-summary" style={{ justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+          <div className="chart-kpi">
+            <b>+{data.reduce((s, d) => s + d.masuk, 0).toLocaleString('id-ID')}</b>
+            <span>masuk (7h)</span>
+          </div>
+          <div className="chart-kpi">
+            <b>−{data.reduce((s, d) => s + d.keluar, 0).toLocaleString('id-ID')}</b>
+            <span>keluar (7h)</span>
+          </div>
+        </div>
+        {activeDay && (
+          <span className="chart-pill-tip">
+            <span>{activeDay.label}</span>
+            <span className="tip-in">+{activeDay.masuk}</span>
+            <span className="tip-out">−{activeDay.keluar}</span>
+          </span>
+        )}
+      </div>
+
+      <svg className="svg-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Grafik aktivitas stok 7 hari terakhir">
+        <defs>
+          <linearGradient id="area-orange" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FF5A1F" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#FF5A1F" stopOpacity="0.0" />
+          </linearGradient>
+          <linearGradient id="bar-orange" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FF7A45" />
+            <stop offset="100%" stopColor="#E5480E" />
+          </linearGradient>
+          <linearGradient id="bar-charcoal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--emblem-dark-1)" />
+            <stop offset="100%" stopColor="var(--emblem-dark-2)" />
+          </linearGradient>
+        </defs>
+
+        {/* Horizontal grid lines + Y ticks */}
+        {[0, 0.5, 1].map((t) => {
+          const y = padT + chartH * (1 - t)
+          const label = Math.round(maxVal * t)
+          return (
+            <g key={t}>
+              <line x1={padL} y1={y} x2={W - padR} y2={y} className="chart-grid-line" />
+              <text x={padL - 8} y={y + 3.5} textAnchor="end" className="chart-axis-text">
+                {label}
+              </text>
+            </g>
+          )
+        })}
+
+        {/* Ambient area glow + smooth trend curve */}
+        <path d={areaD} fill="url(#area-orange)" />
+        <path d={lineD} fill="none" stroke="#FF5A1F" strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
+
+        {/* Bars + interactive hover zones */}
+        {data.map((d, i) => {
+          const cx = pts[i].x
+          const hIn = Math.max(d.masuk ? 6 : 3, (d.masuk / maxVal) * chartH)
+          const hOut = Math.max(d.keluar ? 6 : 3, (d.keluar / maxVal) * chartH)
+          const isHov = hovered === i
+          return (
+            <g
+              key={d.label}
+              className="chart-hover-col"
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered(null)}
+            >
+              <rect
+                x={padL + stepX * i + 4}
+                y={padT}
+                width={stepX - 8}
+                height={chartH}
+                rx="8"
+                fill="var(--accent)"
+                opacity={isHov ? 0.06 : 0}
+              />
+              {/* Masuk bar */}
+              <rect
+                x={cx - 14}
+                y={padT + chartH - hIn}
+                width="12"
+                height={hIn}
+                rx="4"
+                fill="url(#bar-orange)"
+                opacity={d.masuk === 0 ? 0.2 : 1}
+              />
+              {/* Keluar bar */}
+              <rect
+                x={cx + 2}
+                y={padT + chartH - hOut}
+                width="12"
+                height={hOut}
+                rx="4"
+                fill="url(#bar-charcoal)"
+                opacity={d.keluar === 0 ? 0.2 : 0.85}
+              />
+              {/* Trend point */}
+              {d.masuk > 0 && (
+                <circle
+                  cx={cx}
+                  cy={pts[i].yIn}
+                  r={isHov ? 4.5 : 3}
+                  fill="#FF5A1F"
+                  stroke="var(--surface)"
+                  strokeWidth="2"
+                />
+              )}
+              <text
+                x={cx}
+                y={H - 8}
+                textAnchor="middle"
+                className={`chart-day-text ${d.isToday ? 'today' : ''}`}
+              >
+                {d.label}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
 
 function Dashboard({ products, categories, transactions, onNavigate }) {
   const totalStok = products.reduce((s, p) => s + p.stock, 0)
@@ -15,10 +183,10 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
   const keluarHariIni = trxHariIni.filter((t) => t.type === 'out').reduce((s, t) => s + t.qty, 0)
 
   const stats = [
-    { label: 'Total Produk', value: products.length, sub: `${categories.length} kategori`, icon: 'package', tone: 'neutral', ke: 'produk' },
-    { label: 'Total Unit Stok', value: totalStok.toLocaleString('id-ID'), sub: rupiah(totalNilai), icon: 'layers', tone: 'green', ke: 'laporan' },
-    { label: 'Perlu Perhatian', value: perhatian.length, sub: 'habis / menipis', icon: 'alert', tone: perhatian.length > 0 ? 'red' : 'green', ke: 'produk', opts: { status: 'menipis' } },
-    { label: 'Transaksi Hari Ini', value: trxHariIni.length, sub: `+${masukHariIni} / −${keluarHariIni} unit`, icon: 'repeat', tone: 'accent', ke: 'riwayat' },
+    { label: 'Total Nilai Stok', value: rupiah(totalNilai), sub: `${totalStok.toLocaleString('id-ID')} unit tersedia`, icon: 'layers', hero: true, money: true, ke: 'laporan' },
+    { label: 'Katalog Produk', value: products.length, sub: `${categories.length} kategori aktif`, icon: 'package', tone: 'dark', ke: 'produk' },
+    { label: 'Perlu Perhatian', value: perhatian.length, sub: perhatian.length > 0 ? 'segera restok' : 'semua stok aman', icon: 'alert', tone: perhatian.length > 0 ? 'accent' : 'neutral', ke: 'produk', opts: { status: 'menipis' } },
+    { label: 'Aktivitas Hari Ini', value: trxHariIni.length, sub: `+${masukHariIni} / −${keluarHariIni} unit`, icon: 'repeat', tone: 'neutral', ke: 'riwayat' },
   ]
 
   const perKategori = categories.map((c) => ({
@@ -39,10 +207,6 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
       keluar: trx.filter((t) => t.type === 'out').reduce((s, t) => s + t.qty, 0),
     }
   })
-  const totalMasuk7 = aktivitas.reduce((s, a) => s + a.masuk, 0)
-  const totalKeluar7 = aktivitas.reduce((s, a) => s + a.keluar, 0)
-  const maxAktivitas = Math.max(10, ...aktivitas.flatMap((a) => [a.masuk, a.keluar]))
-  const midAktivitas = Math.round(maxAktivitas / 2)
 
   const getProduk = (id) => products.find((p) => p.id === id)
   const getKategori = (id) => categories.find((c) => c.id === id)
@@ -53,7 +217,7 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
       <div className="page-head">
         <div>
           <h1>Ringkasan Gudang</h1>
-          <p>Pantau pergerakan stok, barang kritis, dan distribusi kategori</p>
+          <p>Pantau valuasi, pergerakan stok, dan kesehatan persediaan secara real-time</p>
         </div>
         <div className="page-head-actions">
           <button className="btn btn-ghost btn-sm" onClick={() => onNavigate('keluar')}>
@@ -69,15 +233,15 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
         {stats.map((s) => (
           <div
             key={s.label}
-            className={`stat-card ${s.ke ? 'clickable' : ''}`}
+            className={`stat-card ${s.hero ? 'stat-card-hero' : ''} ${s.ke ? 'clickable' : ''}`}
             onClick={s.ke ? () => onNavigate(s.ke, s.opts) : undefined}
           >
             <div className="stat-top">
               <span className="stat-label">{s.label}</span>
-              <span className={`stat-icon tone-${s.tone}`}><Icon name={s.icon} size={17} /></span>
+              <span className={`stat-icon ${s.tone ? `tone-${s.tone}` : ''}`}><Icon name={s.icon} size={17} /></span>
             </div>
             <div className="stat-bottom">
-              <span className="stat-value">{s.value}</span>
+              <span className={`stat-value ${s.money ? 'stat-money' : ''}`}>{s.value}</span>
               <span className="stat-sub">{s.sub}</span>
             </div>
           </div>
@@ -89,7 +253,7 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
           <div className="card-head">
             <div>
               <h3>Aktivitas Stok (7 Hari)</h3>
-              <p className="card-head-sub">Volume barang masuk dan keluar per hari</p>
+              <p className="card-head-sub">Arahkan kursor pada hari untuk melihat rincian masuk &amp; keluar</p>
             </div>
             <span className="legend">
               <span className="legend-item"><i className="dot dot-in" />Masuk</span>
@@ -97,42 +261,7 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
             </span>
           </div>
 
-          <div className="chart-summary">
-            <div className="chart-kpi">
-              <b>+{totalMasuk7.toLocaleString('id-ID')}</b>
-              <span>unit masuk</span>
-            </div>
-            <div className="chart-kpi">
-              <b>−{totalKeluar7.toLocaleString('id-ID')}</b>
-              <span>unit keluar</span>
-            </div>
-          </div>
-
-          <div className="plot-shell">
-            <div className="plot-yaxis" aria-hidden="true">
-              <span>{maxAktivitas}</span>
-              <span>{midAktivitas}</span>
-              <span>0</span>
-            </div>
-            <div className="plot">
-              {aktivitas.map((a) => (
-                <div className={`day ${a.isToday ? 'today' : ''}`} key={a.label}>
-                  <span className="day-tooltip">+{a.masuk} masuk · −{a.keluar} keluar</span>
-                  <div className="day-bars">
-                    <span
-                      className={`vbar vbar-in ${a.masuk === 0 ? 'zero' : ''}`}
-                      style={{ height: `${Math.max(a.masuk ? 7 : 3, (a.masuk / maxAktivitas) * 100)}%` }}
-                    />
-                    <span
-                      className={`vbar vbar-out ${a.keluar === 0 ? 'zero' : ''}`}
-                      style={{ height: `${Math.max(a.keluar ? 7 : 3, (a.keluar / maxAktivitas) * 100)}%` }}
-                    />
-                  </div>
-                  <span className="day-label">{a.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ActivitySvgChart data={aktivitas} />
         </section>
 
         <section className="card">
@@ -172,7 +301,7 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
           <div className="card-head">
             <div>
               <h3>Stok Perlu Perhatian</h3>
-              <p className="card-head-sub">Barang di bawah atau menyentuh batas minimum</p>
+              <p className="card-head-sub">Klik baris untuk langsung menambah stok barang kritis</p>
             </div>
             <button className="link-btn" onClick={() => onNavigate('produk')}>
               Kelola produk <Icon name="chevronRight" size={14} />
@@ -194,14 +323,11 @@ function Dashboard({ products, categories, transactions, onNavigate }) {
                 <tbody>
                   {perhatian.map((p) => {
                     const cat = getKategori(p.categoryId)
-                    const col = getCategoryColor(cat)
                     return (
                       <tr key={p.id} style={{ cursor: 'pointer' }} onClick={() => onNavigate('masuk', { productId: p.id })}>
                         <td>
                           <div className="prod-cell">
-                            <span className="prod-thumb" style={{ background: col + '18', color: col, borderColor: col + '30' }}>
-                              <Icon name={getCategoryIcon(cat)} size={17} />
-                            </span>
+                            <CategoryEmblem category={cat} size={36} />
                             <div className="prod-meta">
                               <p className="cell-name">{p.name}</p>
                               <span className="sku-code">{p.sku}</span>

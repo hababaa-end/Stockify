@@ -1,7 +1,7 @@
 // src/components/History.jsx
 import { useState } from 'react'
 import Icon from './Icon'
-import { getCategoryColor, getCategoryIcon } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
 import { tanggalJam } from '../utils'
 
 function History({ transactions, products, categories = [] }) {
@@ -73,7 +73,6 @@ function History({ transactions, products, categories = [] }) {
             {hasil.map((t) => {
               const p = getProduk(t.productId)
               const c = p ? getKategori(p.categoryId) : null
-              const col = getCategoryColor(c)
               return (
                 <tr key={t.id}>
                   <td className="cell-sub" style={{ whiteSpace: 'nowrap' }}>{tanggalJam(t.date)}</td>
@@ -85,9 +84,7 @@ function History({ transactions, products, categories = [] }) {
                   </td>
                   <td>
                     <div className="prod-cell">
-                      <span className="prod-thumb" style={{ width: 32, height: 32, borderRadius: 8, background: col + '18', color: col, borderColor: col + '30' }}>
-                        <Icon name={getCategoryIcon(c)} size={15} />
-                      </span>
+                      <CategoryEmblem category={c} size={34} />
                       <div className="prod-meta">
                         <p className="cell-name">{p?.name ?? '(produk dihapus)'}</p>
                         {p?.sku && <span className="sku-code">{p.sku}</span>}

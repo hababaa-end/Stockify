@@ -44,6 +44,8 @@
   --red-ink: #dc2626;
 
   --meter-off: #e5e7eb;
+  --emblem-dark-1: #2b303c;
+  --emblem-dark-2: #12151c;
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -98,6 +100,8 @@
   --red-ink: #fb7185;
 
   --meter-off: #262c3a;
+  --emblem-dark-1: #94a3b8;
+  --emblem-dark-2: #475569;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);

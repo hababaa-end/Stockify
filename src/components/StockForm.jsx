@@ -1,9 +1,10 @@
-// src/components/StockForm.jsx
-import { useState } from 'react'
+// src/components/StockForm.jsx — Searchable Rich CustomSelect + Bespoke Emblems
+import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 import StockMeter from './StockMeter'
-import { getCategoryColor, getCategoryIcon } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
+import CustomSelect from './CustomSelect'
 import { tanggalJam } from '../utils'
 
 function StockForm({ mode, products, categories = [], transactions, onSubmit, initialProductId = '' }) {
@@ -14,12 +15,25 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
   const [error, setError] = useState('')
   const [kirim, setKirim] = useState(false)
 
+  const getKategori = (id) => categories.find((c) => c.id === id)
   const produk = products.find((p) => p.id === productId)
-  const kategori = produk ? categories.find((c) => c.id === produk.categoryId) : null
-  const col = getCategoryColor(kategori)
+  const kategori = produk ? getKategori(produk.categoryId) : null
   const jumlah = Number(qty) || 0
   const kurang = !masuk && produk && jumlah > produk.stock
   const stokSesudah = produk ? produk.stock + (masuk ? jumlah : -jumlah) : null
+
+  const productOptions = useMemo(
+    () =>
+      products.map((p) => ({
+        value: p.id,
+        label: p.name,
+        sub: p.sku,
+        keywords: `${p.name} ${p.sku} ${getKategori(p.categoryId)?.name || ''}`,
+        product: p,
+        category: getKategori(p.categoryId),
+      })),
+    [products, categories]
+  )
 
   const submit = async (e) => {
     e.preventDefault()
@@ -54,14 +68,37 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
           </div>
           <label>
             Pilih Produk
-            <select value={productId} onChange={(e) => { setProductId(e.target.value); setError('') }}>
-              <option value="">— Pilih produk —</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} [{p.sku}] · stok {p.stock} {p.unit}
-                </option>
-              ))}
-            </select>
+            <CustomSelect
+              className="cselect-full"
+              searchable
+              searchPlaceholder="Cari nama produk atau SKU..."
+              placeholder="— Pilih produk —"
+              value={productId}
+              onChange={(val) => { setProductId(val); setError('') }}
+              options={productOptions}
+              renderValue={(o) => (
+                <>
+                  <CategoryEmblem category={o.category} size={20} variant="inline" />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.label}</span>
+                  <span className="sku-code" style={{ marginTop: 0, marginLeft: 'auto' }}>{o.product.sku}</span>
+                </>
+              )}
+              renderOption={(o) => (
+                <div className="cselect-prod">
+                  <CategoryEmblem category={o.category} size={30} />
+                  <div className="cselect-prod-info">
+                    <span className="cselect-prod-name">{o.product.name}</span>
+                    <div className="cselect-prod-meta">
+                      <span className="mono">{o.product.sku}</span>
+                      {o.category && <span>· {o.category.name}</span>}
+                    </div>
+                  </div>
+                  <span className="cselect-prod-stock">
+                    {o.product.stock} {o.product.unit}
+                  </span>
+                </div>
+              )}
+            />
           </label>
           <label>
             Jumlah ({produk?.unit || 'unit'})
@@ -118,9 +155,7 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
             <>
               <div className="preview-head">
                 <div className="prod-cell">
-                  <span className="prod-thumb" style={{ background: col + '18', color: col, borderColor: col + '30' }}>
-                    <Icon name={getCategoryIcon(kategori)} size={18} />
-                  </span>
+                  <CategoryEmblem category={kategori} size={40} />
                   <div className="prod-meta">
                     <p className="cell-name">{produk.name}</p>
                     <span className="sku-code">{produk.sku}</span>

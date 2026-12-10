@@ -1,8 +1,14 @@
-// src/components/Users.jsx
+// src/components/Users.jsx — Themed CustomSelect Role Picker
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
+import CustomSelect from './CustomSelect'
 import * as api from '../api'
 import { tanggalJam } from '../utils'
+
+const ROLE_OPTIONS = [
+  { value: 'staff', label: 'Staff', sub: 'Operasional harian (stok & produk)' },
+  { value: 'admin', label: 'Admin', sub: 'Akses penuh termasuk pengguna & kategori' },
+]
 
 function UserForm({ user, onSave, onClose }) {
   const [form, setForm] = useState({
@@ -54,10 +60,12 @@ function UserForm({ user, onSave, onClose }) {
         </label>
         <label>
           Peran
-          <select value={form.role} onChange={(e) => set('role', e.target.value)}>
-            <option value="staff">Staff — operasional harian</option>
-            <option value="admin">Admin — akses penuh</option>
-          </select>
+          <CustomSelect
+            className="cselect-full"
+            value={form.role}
+            onChange={(val) => set('role', val)}
+            options={ROLE_OPTIONS}
+          />
         </label>
         {error && <p className="form-error"><Icon name="alert" size={14} /> {error}</p>}
         <div className="modal-actions">
@@ -138,9 +146,7 @@ function Users({ session }) {
                     <div className="prod-meta" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <p className="cell-name">{u.name}</p>
                       {u.id === session.user.id && (
-                        <span className="cat-badge" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-                          Kamu
-                        </span>
+                        <span className="cat-badge cat-badge-accent">Kamu</span>
                       )}
                     </div>
                   </div>

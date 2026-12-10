@@ -1,9 +1,10 @@
-// src/components/Products.jsx — Table & Grid View + Category Thumbnails + Segmented Stock Meter
+// src/components/Products.jsx — Cohesive Monochrome + Orange Theme, CustomSelect, Bespoke Emblems
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 import StockMeter from './StockMeter'
-import { getCategoryColor, getCategoryIcon } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
+import CustomSelect from './CustomSelect'
 import { rupiah, statusStok, tanggalJam } from '../utils'
 
 function ProductForm({ product, categories, products, onSave, onClose }) {
@@ -19,6 +20,11 @@ function ProductForm({ product, categories, products, onSave, onClose }) {
   const [error, setError] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+
+  const catOptions = useMemo(
+    () => categories.map((c) => ({ value: c.id, label: c.name, category: c })),
+    [categories]
+  )
 
   const submit = async (e) => {
     e.preventDefault()
@@ -68,9 +74,25 @@ function ProductForm({ product, categories, products, onSave, onClose }) {
         </div>
         <label>
           Kategori
-          <select value={form.categoryId} onChange={(e) => set('categoryId', e.target.value)}>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <CustomSelect
+            className="cselect-full"
+            value={form.categoryId}
+            onChange={(val) => set('categoryId', val)}
+            options={catOptions}
+            placeholder="Pilih kategori..."
+            renderValue={(o) => (
+              <>
+                <CategoryEmblem category={o.category} size={18} variant="inline" />
+                <span>{o.label}</span>
+              </>
+            )}
+            renderOption={(o) => (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CategoryEmblem category={o.category} size={20} variant="inline" />
+                <span className="cselect-opt-label">{o.label}</span>
+              </div>
+            )}
+          />
         </label>
         <div className="form-row">
           <label>
@@ -111,6 +133,18 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
   const kategori = (id) => categories.find((c) => c.id === id)
 
+  const catFilterOptions = useMemo(() => [
+    { value: 'all', label: 'Semua Kategori' },
+    ...categories.map((c) => ({ value: c.id, label: c.name, category: c })),
+  ], [categories])
+
+  const sortOptions = [
+    { value: 'name', label: 'Urut: Nama A–Z' },
+    { value: 'stockAsc', label: 'Urut: Stok Terendah' },
+    { value: 'stockDesc', label: 'Urut: Stok Tertinggi' },
+    { value: 'priceDesc', label: 'Urut: Harga Tertinggi' },
+  ]
+
   const counts = useMemo(() => {
     const base = products.filter((p) =>
       (p.name + p.sku).toLowerCase().includes(search.toLowerCase()) &&
@@ -147,7 +181,6 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
   const drawer = products.find((p) => p.id === drawerId)
   const drawerCat = drawer ? kategori(drawer.categoryId) : null
-  const drawerCol = getCategoryColor(drawerCat)
   const trxDrawer = drawer ? transactions.filter((t) => t.productId === drawer.id).slice(0, 5) : []
 
   return (
@@ -167,16 +200,18 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
           <Icon name="search" size={16} />
           <input placeholder="Cari nama produk atau kode SKU..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <select value={filterCat} onChange={(e) => setFilterCat(e.target.value)}>
-          <option value="all">Semua Kategori</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-          <option value="name">Urut: Nama A–Z</option>
-          <option value="stockAsc">Urut: Stok Terendah</option>
-          <option value="stockDesc">Urut: Stok Tertinggi</option>
-          <option value="priceDesc">Urut: Harga Tertinggi</option>
-        </select>
+        <CustomSelect
+          value={filterCat}
+          onChange={setFilterCat}
+          options={catFilterOptions}
+          renderOption={(o) => (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {o.category && <CategoryEmblem category={o.category} size={18} variant="inline" />}
+              <span className="cselect-opt-label">{o.label}</span>
+            </div>
+          )}
+        />
+        <CustomSelect value={sortBy} onChange={setSortBy} options={sortOptions} />
       </div>
 
       <div className="filter-bar">
@@ -241,8 +276,6 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
               )}
               {hasil.map((p) => {
                 const c = kategori(p.categoryId)
-                const col = getCategoryColor(c)
-                const ico = getCategoryIcon(c)
                 return (
                   <tr key={p.id} onClick={() => setDrawerId(p.id)}>
                     {isAdmin && (
@@ -252,9 +285,7 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
                     )}
                     <td>
                       <div className="prod-cell">
-                        <span className="prod-thumb" style={{ background: col + '18', color: col, borderColor: col + '30' }}>
-                          <Icon name={ico} size={18} />
-                        </span>
+                        <CategoryEmblem category={c} size={38} />
                         <div className="prod-meta">
                           <p className="cell-name">{p.name}</p>
                           <span className="sku-code">{p.sku}</span>
@@ -263,8 +294,9 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
                     </td>
                     <td>
                       {c && (
-                        <span className="cat-badge" style={{ background: col + '16', color: col }}>
-                          <Icon name={ico} size={12} /> {c.name}
+                        <span className="cat-badge">
+                          <CategoryEmblem category={c} size={15} variant="inline" />
+                          {c.name}
                         </span>
                       )}
                     </td>
@@ -307,19 +339,15 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
           <div className="prod-grid">
             {hasil.map((p) => {
               const c = kategori(p.categoryId)
-              const col = getCategoryColor(c)
-              const ico = getCategoryIcon(c)
               return (
                 <div className="prod-card" key={p.id} onClick={() => setDrawerId(p.id)}>
                   <div className="prod-card-head">
-                    <span className="prod-thumb" style={{ background: col + '18', color: col, borderColor: col + '30' }}>
-                      <Icon name={ico} size={18} />
-                    </span>
+                    <CategoryEmblem category={c} size={40} />
                     <StatusPill product={p} />
                   </div>
                   <div>
                     <p className="prod-card-title">{p.name}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 5, flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                       <span className="sku-code" style={{ marginTop: 0 }}>{p.sku}</span>
                       {c && <span className="cell-sub">· {c.name}</span>}
                     </div>
@@ -366,9 +394,7 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
             <div className="drawer-body">
               <div className="drawer-hero">
-                <span className="prod-thumb" style={{ background: drawerCol + '1a', color: drawerCol, borderColor: drawerCol + '35' }}>
-                  <Icon name={getCategoryIcon(drawerCat)} size={22} />
-                </span>
+                <CategoryEmblem category={drawerCat} size={48} />
                 <div>
                   <p className="drawer-sku">{drawer.sku}</p>
                   <h2 className="drawer-name">{drawer.name}</h2>
@@ -377,8 +403,9 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
               <div className="drawer-badges">
                 {drawerCat && (
-                  <span className="cat-badge" style={{ background: drawerCol + '18', color: drawerCol }}>
-                    <Icon name={getCategoryIcon(drawerCat)} size={12} /> {drawerCat.name}
+                  <span className="cat-badge">
+                    <CategoryEmblem category={drawerCat} size={15} variant="inline" />
+                    {drawerCat.name}
                   </span>
                 )}
                 <StatusPill product={drawer} />

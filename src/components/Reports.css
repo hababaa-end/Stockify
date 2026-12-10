@@ -151,6 +151,26 @@
   border-radius: 999px;
   overflow: hidden;
 }
+.rep-bar-dark .rep-bar-name {
+  color: #f3f4f6;
+}
+.rep-bar-dark .rep-bar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.rep-bar-dark .rep-bar-value {
+  color: #ffffff;
+}
+.rep-bar-dark .rep-bar-value small {
+  color: #9ca3af;
+}
+.rank-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ff8a5c;
+  flex-shrink: 0;
+}
 .rep-bar-fill {
   display: block;
   height: 100%;

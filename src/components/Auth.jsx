@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Icon from './Icon'
 import StockMeter from './StockMeter'
+import CategoryEmblem from './CategoryEmblem'
 import * as api from '../api'
 import './Auth.css'
 
@@ -60,7 +61,7 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
             <div className="auth-preview-rows">
               <div className="auth-preview-row">
                 <div className="auth-preview-item">
-                  <span className="auth-preview-ico"><Icon name="monitor" size={16} /></span>
+                  <CategoryEmblem category={{ name: 'Elektronik' }} size={34} />
                   <div>
                     <b>Mouse Wireless M185</b>
                     <small>ELK-001 · Elektronik</small>
@@ -73,9 +74,7 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
               </div>
               <div className="auth-preview-row">
                 <div className="auth-preview-item">
-                  <span className="auth-preview-ico" style={{ background: 'rgba(245, 158, 11, 0.16)', color: '#fbbf24' }}>
-                    <Icon name="package" size={16} />
-                  </span>
+                  <CategoryEmblem category={{ name: 'Kemasan' }} size={34} />
                   <div>
                     <b>Bubble Wrap 50m</b>
                     <small>PKG-003 · Kemasan</small>

@@ -1,15 +1,26 @@
-// src/components/Reports.jsx — Full-width Tables + Clear Filter Grouping + Excel/CSV Export
+// src/components/Reports.jsx — Cohesive Obsidian+Orange Analytics, CustomSelect, Full-Width Tables
 import { useEffect, useMemo, useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
-import { getCategoryColor, getCategoryIcon } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
+import CustomSelect from './CustomSelect'
 import { rupiah, statusStok, tanggalJam } from '../utils'
 import './Reports.css'
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const hariLaluIso = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d) }
 
-// ===== PENULIS EXCEL (SpreadsheetML 2003) — tanpa dependensi =====
+// Unified warm-orange -> charcoal gradient ladder for ranked bars (no rainbow clutter!)
+const RANK_BAR_GRADS = [
+  'linear-gradient(90deg, #FF7A45 0%, #E5480E 100%)',
+  'linear-gradient(90deg, #FB923C 0%, #EA580C 100%)',
+  'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)',
+  'linear-gradient(90deg, #4B5563 0%, #1F2937 100%)',
+  'linear-gradient(90deg, #6B7280 0%, #374151 100%)',
+  'linear-gradient(90deg, #9CA3AF 0%, #4B5563 100%)',
+]
+
+// ===== PENULIS EXCEL (SpreadsheetML 2003) =====
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 const sel = (v, style) => {
@@ -90,6 +101,30 @@ function Reports({ products, categories, transactions }) {
   const kategori = (id) => categories.find((c) => c.id === id)
   const produk = (id) => products.find((p) => p.id === id)
 
+  const catOptions = useMemo(() => [
+    { value: 'all', label: 'Semua Kategori' },
+    ...categories.map((c) => ({ value: c.id, label: c.name, category: c })),
+  ], [categories])
+
+  const statusOptions = [
+    { value: 'all', label: 'Semua Status' },
+    { value: 'aman', label: 'Aman' },
+    { value: 'menipis', label: 'Menipis' },
+    { value: 'habis', label: 'Habis' },
+  ]
+
+  const sortOptions = [
+    { value: 'nilaiDesc', label: 'Urut: Nilai Tertinggi' },
+    { value: 'nama', label: 'Urut: Nama A–Z' },
+    { value: 'stokAsc', label: 'Urut: Stok Terendah' },
+    { value: 'stokDesc', label: 'Urut: Stok Tertinggi' },
+  ]
+
+  const viewOptions = useMemo(() => [
+    { value: '', label: 'Muat tampilan tersimpan...' },
+    ...views.map((v) => ({ value: String(v.id), label: v.nama })),
+  ], [views])
+
   const persediaan = useMemo(() => {
     const arr = products.filter((p) =>
       (p.name + p.sku).toLowerCase().includes(pSearch.toLowerCase()) &&
@@ -120,7 +155,7 @@ function Reports({ products, categories, transactions }) {
     const akhir = tTo ? new Date(tTo + 'T23:59:59') : null
     return transactions.filter((t) => {
       const d = new Date(t.date)
-      const nama = produk(t.productId)?.name ?? '(produk dihapus)'
+      const nama = products.find((p) => p.id === t.productId)?.name ?? '(produk dihapus)'
       return (!awal || d >= awal) && (!akhir || d <= akhir) &&
         (tType === 'all' || t.type === tType) &&
         (nama + t.note + t.user).toLowerCase().includes(tSearch.toLowerCase())
@@ -137,7 +172,7 @@ function Reports({ products, categories, transactions }) {
       peta[t.productId] = (peta[t.productId] || 0) + t.qty
     }
     return Object.entries(peta)
-      .map(([id, qty]) => ({ nama: produk(id)?.name ?? '(produk dihapus)', qty }))
+      .map(([id, qty]) => ({ nama: products.find((p) => p.id === id)?.name ?? '(produk dihapus)', qty }))
       .sort((a, b) => b.qty - a.qty)
       .slice(0, 6)
   }, [transaksi, products])
@@ -246,10 +281,12 @@ function Reports({ products, categories, transactions }) {
       </div>
 
       <div className="rep-views">
-        <select value={pilihView} onChange={(e) => { setPilihView(e.target.value); pakaiView(e.target.value) }}>
-          <option value="">Muat tampilan tersimpan...</option>
-          {views.map((v) => <option key={v.id} value={v.id}>{v.nama}</option>)}
-        </select>
+        <CustomSelect
+          value={pilihView}
+          onChange={(v) => { setPilihView(v); pakaiView(v) }}
+          options={viewOptions}
+          placeholder="Muat tampilan tersimpan..."
+        />
         {bukaSimpan ? (
           <span className="rep-saveform">
             <input value={namaView} onChange={(e) => setNamaView(e.target.value)} placeholder="Nama tampilan, cth: Stok menipis ATK" />
@@ -274,20 +311,20 @@ function Reports({ products, categories, transactions }) {
       {tab === 'persediaan' ? (
         <>
           <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Jenis Barang</span><span className="stat-icon tone-neutral"><Icon name="package" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{persediaan.length}</span><span className="stat-sub">sesuai filter</span></div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Total Unit</span><span className="stat-icon tone-green"><Icon name="layers" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{totalUnit.toLocaleString('id-ID')}</span><span className="stat-sub">unit tersedia</span></div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Nilai Persediaan</span><span className="stat-icon tone-accent"><Icon name="chart" size={17} /></span></div>
+            <div className="stat-card stat-card-hero">
+              <div className="stat-top"><span className="stat-label">Nilai Persediaan</span><span className="stat-icon"><Icon name="chart" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value stat-money">{rupiah(totalNilai)}</span><span className="stat-sub">stok × harga</span></div>
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Bermasalah</span><span className="stat-icon tone-red"><Icon name="alert" size={17} /></span></div>
+              <div className="stat-top"><span className="stat-label">Jenis Barang</span><span className="stat-icon tone-dark"><Icon name="package" size={17} /></span></div>
+              <div className="stat-bottom"><span className="stat-value">{persediaan.length}</span><span className="stat-sub">sesuai filter</span></div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-top"><span className="stat-label">Total Unit</span><span className="stat-icon tone-neutral"><Icon name="layers" size={17} /></span></div>
+              <div className="stat-bottom"><span className="stat-value">{totalUnit.toLocaleString('id-ID')}</span><span className="stat-sub">unit tersedia</span></div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-top"><span className="stat-label">Bermasalah</span><span className="stat-icon tone-accent"><Icon name="alert" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value">{bermasalah}</span><span className="stat-sub">habis / menipis</span></div>
             </div>
           </div>
@@ -297,45 +334,53 @@ function Reports({ products, categories, transactions }) {
               <Icon name="search" size={16} />
               <input placeholder="Cari nama produk atau SKU..." value={pSearch} onChange={(e) => setPSearch(e.target.value)} />
             </div>
-            <select value={pCat} onChange={(e) => setPCat(e.target.value)}>
-              <option value="all">Semua Kategori</option>
-              {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-            <select value={pStatus} onChange={(e) => setPStatus(e.target.value)}>
-              <option value="all">Semua Status</option>
-              <option value="aman">Aman</option>
-              <option value="menipis">Menipis</option>
-              <option value="habis">Habis</option>
-            </select>
-            <select value={pSort} onChange={(e) => setPSort(e.target.value)}>
-              <option value="nilaiDesc">Urut: Nilai Tertinggi</option>
-              <option value="nama">Urut: Nama A–Z</option>
-              <option value="stokAsc">Urut: Stok Terendah</option>
-              <option value="stokDesc">Urut: Stok Tertinggi</option>
-            </select>
+            <CustomSelect
+              value={pCat}
+              onChange={setPCat}
+              options={catOptions}
+              renderOption={(o) => (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {o.category && <CategoryEmblem category={o.category} size={18} variant="inline" />}
+                  <span className="cselect-opt-label">{o.label}</span>
+                </div>
+              )}
+            />
+            <CustomSelect value={pStatus} onChange={setPStatus} options={statusOptions} />
+            <CustomSelect value={pSort} onChange={setPSort} options={sortOptions} />
             <span className="rep-actions">
               <button className="btn btn-primary" onClick={exportExcelPersediaan}><Icon name="download" size={15} /> Export Excel</button>
               <button className="btn btn-ghost" onClick={exportCSVPersediaan}>CSV</button>
             </span>
           </div>
 
-          <section className="card">
+          <section className="card card-dark">
             <div className="card-head">
               <div>
                 <h3>Distribusi Nilai per Kategori</h3>
-                <p className="card-head-sub">Mengikuti filter aktif · valuasi = stok × harga satuan</p>
+                <p className="card-head-sub" style={{ color: 'var(--dark-card-muted)' }}>Valuasi tertinggi ke terendah · stok × harga satuan</p>
               </div>
-              <span className="head-chip mono">{rupiah(totalNilai)}</span>
+              <span className="pill" style={{ background: 'rgba(255, 107, 53, 0.18)', color: '#ff8a5c', fontFamily: "'JetBrains Mono', monospace" }}>
+                {rupiah(totalNilai)}
+              </span>
             </div>
             {nilaiPerKategori.length === 0 ? (
-              <p className="empty">Belum ada nilai untuk filter ini.</p>
+              <p className="empty" style={{ color: 'var(--dark-card-muted)' }}>Belum ada nilai untuk filter ini.</p>
             ) : (
               <div className="rep-bars-grid">
-                {nilaiPerKategori.map((c) => (
-                  <div className="rep-bar-row" key={c.id} title={`${c.name}: ${rupiah(c.nilai)}`}>
-                    <span className="rep-bar-name"><i style={{ background: c.color }} /><span>{c.name}</span></span>
+                {nilaiPerKategori.map((c, idx) => (
+                  <div className="rep-bar-row rep-bar-dark" key={c.id} title={`${c.name}: ${rupiah(c.nilai)}`}>
+                    <span className="rep-bar-name">
+                      <CategoryEmblem category={c} size={18} variant="inline" />
+                      <span>{c.name}</span>
+                    </span>
                     <span className="rep-bar-track">
-                      <span className="rep-bar-fill" style={{ width: `${(c.nilai / maxNilai) * 100}%`, background: c.color }} />
+                      <span
+                        className="rep-bar-fill"
+                        style={{
+                          width: `${(c.nilai / maxNilai) * 100}%`,
+                          background: RANK_BAR_GRADS[idx % RANK_BAR_GRADS.length],
+                        }}
+                      />
                     </span>
                     <span className="rep-bar-value">
                       {rupiah(c.nilai)}
@@ -365,14 +410,11 @@ function Reports({ products, categories, transactions }) {
                 )}
                 {persediaan.map((p) => {
                   const c = kategori(p.categoryId)
-                  const col = getCategoryColor(c)
                   return (
                     <tr key={p.id}>
                       <td>
                         <div className="prod-cell">
-                          <span className="prod-thumb" style={{ width: 32, height: 32, borderRadius: 8, background: col + '18', color: col, borderColor: col + '30' }}>
-                            <Icon name={getCategoryIcon(c)} size={15} />
-                          </span>
+                          <CategoryEmblem category={c} size={34} />
                           <div className="prod-meta">
                             <p className="cell-name">{p.name}</p>
                             <span className="sku-code">{p.sku}</span>
@@ -381,8 +423,9 @@ function Reports({ products, categories, transactions }) {
                       </td>
                       <td>
                         {c && (
-                          <span className="cat-badge" style={{ background: col + '16', color: col }}>
-                            <Icon name={getCategoryIcon(c)} size={12} /> {c.name}
+                          <span className="cat-badge">
+                            <CategoryEmblem category={c} size={15} variant="inline" />
+                            {c.name}
                           </span>
                         )}
                       </td>
@@ -400,20 +443,20 @@ function Reports({ products, categories, transactions }) {
       ) : (
         <>
           <div className="stats-grid">
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Transaksi</span><span className="stat-icon tone-neutral"><Icon name="repeat" size={17} /></span></div>
+            <div className="stat-card stat-card-hero">
+              <div className="stat-top"><span className="stat-label">Total Transaksi</span><span className="stat-icon"><Icon name="repeat" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value">{transaksi.length}</span><span className="stat-sub">dalam rentang</span></div>
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Barang Masuk</span><span className="stat-icon tone-green"><Icon name="arrowDownLeft" size={17} /></span></div>
+              <div className="stat-top"><span className="stat-label">Barang Masuk</span><span className="stat-icon tone-neutral"><Icon name="arrowDownLeft" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value">+{totalMasuk.toLocaleString('id-ID')}</span><span className="stat-sub">unit</span></div>
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Barang Keluar</span><span className="stat-icon tone-red"><Icon name="arrowUpRight" size={17} /></span></div>
+              <div className="stat-top"><span className="stat-label">Barang Keluar</span><span className="stat-icon tone-accent"><Icon name="arrowUpRight" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value">−{totalKeluar.toLocaleString('id-ID')}</span><span className="stat-sub">unit</span></div>
             </div>
             <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Selisih Bersih</span><span className="stat-icon tone-accent"><Icon name="chart" size={17} /></span></div>
+              <div className="stat-top"><span className="stat-label">Selisih Bersih</span><span className="stat-icon tone-dark"><Icon name="chart" size={17} /></span></div>
               <div className="stat-bottom"><span className="stat-value">{(totalMasuk - totalKeluar).toLocaleString('id-ID')}</span><span className="stat-sub">masuk − keluar</span></div>
             </div>
           </div>
@@ -452,23 +495,34 @@ function Reports({ products, categories, transactions }) {
             </span>
           </div>
 
-          <section className="card">
+          <section className="card card-dark">
             <div className="card-head">
               <div>
                 <h3>Produk Paling Banyak Keluar</h3>
-                <p className="card-head-sub">Prioritas barang yang paling cepat bergerak dalam rentang terpilih</p>
+                <p className="card-head-sub" style={{ color: 'var(--dark-card-muted)' }}>Prioritas barang yang paling cepat bergerak dalam rentang terpilih</p>
               </div>
-              <span className="head-chip mono">−{totalKeluar.toLocaleString('id-ID')} unit</span>
+              <span className="pill" style={{ background: 'rgba(255, 107, 53, 0.18)', color: '#ff8a5c', fontFamily: "'JetBrains Mono', monospace" }}>
+                −{totalKeluar.toLocaleString('id-ID')} unit
+              </span>
             </div>
             {topKeluar.length === 0 ? (
-              <p className="empty">Belum ada barang keluar pada rentang ini.</p>
+              <p className="empty" style={{ color: 'var(--dark-card-muted)' }}>Belum ada barang keluar pada rentang ini.</p>
             ) : (
               <div className="rep-bars-grid">
-                {topKeluar.map((t) => (
-                  <div className="rep-bar-row" key={t.nama} title={`${t.nama}: ${t.qty} unit keluar`}>
-                    <span className="rep-bar-name"><i style={{ background: 'var(--accent)' }} /><span>{t.nama}</span></span>
+                {topKeluar.map((t, idx) => (
+                  <div className="rep-bar-row rep-bar-dark" key={t.nama} title={`${t.nama}: ${t.qty} unit keluar`}>
+                    <span className="rep-bar-name">
+                      <span className="rank-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{t.nama}</span>
+                    </span>
                     <span className="rep-bar-track">
-                      <span className="rep-bar-fill" style={{ width: `${(t.qty / maxKeluar) * 100}%`, background: 'var(--accent)' }} />
+                      <span
+                        className="rep-bar-fill"
+                        style={{
+                          width: `${(t.qty / maxKeluar) * 100}%`,
+                          background: RANK_BAR_GRADS[idx % RANK_BAR_GRADS.length],
+                        }}
+                      />
                     </span>
                     <span className="rep-bar-value">−{t.qty}<small>unit keluar</small></span>
                   </div>
