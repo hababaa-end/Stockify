@@ -1,14 +1,14 @@
-// src/components/Sidebar.jsx
+// src/components/Sidebar.jsx — Full-height Modern Sidebar
 import Icon from './Icon'
 
-function Sidebar({ page, onNavigate, open, alertCount, onReset, isAdmin }) {
+function Sidebar({ page, onNavigate, open, onClose, alertCount, onReset, isAdmin, user }) {
   const GRUP = [
     {
-      judul: 'Umum',
+      judul: 'Utama',
       items: [
         { id: 'dashboard', icon: 'grid', label: 'Dashboard' },
-        { id: 'produk', icon: 'box', label: 'Produk' },
-        { id: 'kategori', icon: 'tag', label: 'Kategori' },
+        { id: 'produk', icon: 'package', label: 'Produk' },
+        { id: 'kategori', icon: 'layers', label: 'Kategori' },
       ],
     },
     {
@@ -20,24 +20,33 @@ function Sidebar({ page, onNavigate, open, alertCount, onReset, isAdmin }) {
       ],
     },
     {
-      judul: 'Analisis',
+      judul: 'Analitik',
       items: [{ id: 'laporan', icon: 'chart', label: 'Laporan' }],
     },
     ...(isAdmin ? [{
       judul: 'Administrasi',
       items: [{ id: 'pengguna', icon: 'users', label: 'Pengguna' }],
     }] : []),
-    {
-      judul: 'Alat Belajar',
-      items: [{ id: 'lab', icon: 'palette', label: 'Lab Ikon' }],
-    },
   ]
 
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
+      <div className="sidebar-brand">
+        <button className="brand" onClick={() => onNavigate('dashboard')}>
+          <img src="/logo.svg" alt="Logo Stockify" className="brand-logo" />
+          <div className="brand-text">
+            <span className="brand-name">Stockify</span>
+            <span className="brand-sub">Warehouse OS</span>
+          </div>
+        </button>
+        <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Tutup menu">
+          <Icon name="x" size={18} />
+        </button>
+      </div>
+
       <nav className="menu">
         {GRUP.map((g) => (
-          <div key={g.judul}>
+          <div className="menu-grup" key={g.judul}>
             <p className="menu-judul">{g.judul}</p>
             {g.items.map((m) => (
               <button
@@ -45,22 +54,34 @@ function Sidebar({ page, onNavigate, open, alertCount, onReset, isAdmin }) {
                 className={`menu-item ${page === m.id ? 'active' : ''}`}
                 onClick={() => onNavigate(m.id)}
               >
-                <Icon name={m.icon} size={18} />
+                <Icon name={m.icon} size={17} />
                 <span>{m.label}</span>
-                {m.id === 'produk' && alertCount > 0 && <span className="menu-badge">{alertCount}</span>}
+                {m.id === 'produk' && alertCount > 0 && (
+                  <span className="menu-badge">{alertCount}</span>
+                )}
               </button>
             ))}
           </div>
         ))}
       </nav>
-      <div className="side-card">
-        <p className="side-card-title">{isAdmin ? 'Mode belajar' : 'Akun staff'}</p>
-        <p className="side-card-text">{isAdmin ? 'Data contoh bisa dikembalikan kapan saja.' : 'Akses operasional: lihat, tambah, edit, dan catat stok.'}</p>
-        {isAdmin && (
-          <button className="btn btn-light btn-sm" onClick={onReset}>
-            <Icon name="refresh" size={14} /> Reset data
-          </button>
-        )}
+
+      <div className="sidebar-foot">
+        <div className="role-box">
+          <div className="role-box-head">
+            <span className="role-dot" />
+            <span className="role-label">{isAdmin ? 'Administrator' : 'Staff Operasional'}</span>
+          </div>
+          <p className="role-desc">
+            {isAdmin
+              ? `Masuk sebagai @${user?.username || 'admin'} · akses penuh.`
+              : `Masuk sebagai @${user?.username || 'staff'} · kelola stok & produk.`}
+          </p>
+          {isAdmin && (
+            <button className="btn-reset-subtle" onClick={onReset}>
+              <Icon name="refresh" size={13} /> Reset data demo
+            </button>
+          )}
+        </div>
       </div>
     </aside>
   )
