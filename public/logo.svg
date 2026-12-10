@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#35c3f0"/>
-      <stop offset="1" stop-color="#0e9de0"/>
+    <linearGradient id="stockify-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF6B35"/>
+      <stop offset="100%" stop-color="#E5480E"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <path d="M32 14 48 22v20L32 50 16 42V22Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M16 22l16 8 16-8M32 30v20" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="16" fill="url(#stockify-grad)"/>
+  <path d="M32 14 48 22.5v19L32 50 16 41.5v-19Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M16 22.5 32 31l16-8.5M32 31v19" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M24 18.2 40 26.8" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
 </svg>
