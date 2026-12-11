@@ -10,14 +10,14 @@ import './Reports.css'
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const hariLaluIso = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d) }
 
-// Unified warm-orange -> charcoal gradient ladder for ranked bars (no rainbow clutter!)
+// Unified warm copper-to-slate gradient ladder for ranked bars (Reference 3)
 const RANK_BAR_GRADS = [
-  'linear-gradient(90deg, #FF7A45 0%, #E5480E 100%)',
-  'linear-gradient(90deg, #FB923C 0%, #EA580C 100%)',
-  'linear-gradient(90deg, #F59E0B 0%, #D97706 100%)',
-  'linear-gradient(90deg, #4B5563 0%, #1F2937 100%)',
-  'linear-gradient(90deg, #6B7280 0%, #374151 100%)',
-  'linear-gradient(90deg, #9CA3AF 0%, #4B5563 100%)',
+  'linear-gradient(90deg, #C86D44 0%, #EBA97F 100%)',
+  'linear-gradient(90deg, #B25A33 0%, #D9885B 100%)',
+  'linear-gradient(90deg, #8D6249 0%, #C48F6D 100%)',
+  'linear-gradient(90deg, #374151 0%, #6B7280 100%)',
+  'linear-gradient(90deg, #4B5563 0%, #9CA3AF 100%)',
+  'linear-gradient(90deg, #57534E 0%, #A8A29E 100%)',
 ]
 
 // ===== PENULIS EXCEL (SpreadsheetML 2003) =====
@@ -265,11 +265,8 @@ function Reports({ products, categories, transactions }) {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Laporan &amp; Analitik</h1>
-          <p>Valuasi persediaan dan audit pergerakan barang siap ekspor ke Excel / CSV</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">Valuasi persediaan dan audit pergerakan barang siap ekspor ke Excel / CSV</p>
         <div className="rep-tabs">
           <button className={tab === 'persediaan' ? 'active' : ''} onClick={() => setTab('persediaan')}>
             <Icon name="package" size={15} /> Persediaan
@@ -310,22 +307,34 @@ function Reports({ products, categories, transactions }) {
 
       {tab === 'persediaan' ? (
         <>
-          <div className="stats-grid">
-            <div className="stat-card stat-card-hero">
-              <div className="stat-top"><span className="stat-label">Nilai Persediaan</span><span className="stat-icon"><Icon name="chart" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value stat-money">{rupiah(totalNilai)}</span><span className="stat-sub">stok × harga</span></div>
+          <div className="kpi-strip kpi-strip-4">
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="chart" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Nilai Persediaan</span>
+                <span className="kpi-val money">{rupiah(totalNilai)}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Jenis Barang</span><span className="stat-icon tone-dark"><Icon name="package" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{persediaan.length}</span><span className="stat-sub">sesuai filter</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="package" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Jenis Barang</span>
+                <span className="kpi-val">{persediaan.length}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Total Unit</span><span className="stat-icon tone-neutral"><Icon name="layers" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{totalUnit.toLocaleString('id-ID')}</span><span className="stat-sub">unit tersedia</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="layers" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Total Unit</span>
+                <span className="kpi-val">{totalUnit.toLocaleString('id-ID')}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Bermasalah</span><span className="stat-icon tone-accent"><Icon name="alert" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{bermasalah}</span><span className="stat-sub">habis / menipis</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="alert" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Bermasalah</span>
+                <span className="kpi-val">{bermasalah}</span>
+              </span>
             </div>
           </div>
 
@@ -359,7 +368,7 @@ function Reports({ products, categories, transactions }) {
                 <h3>Distribusi Nilai per Kategori</h3>
                 <p className="card-head-sub" style={{ color: 'var(--dark-card-muted)' }}>Valuasi tertinggi ke terendah · stok × harga satuan</p>
               </div>
-              <span className="pill" style={{ background: 'rgba(255, 107, 53, 0.18)', color: '#ff8a5c', fontFamily: "'JetBrains Mono', monospace" }}>
+              <span className="pill" style={{ background: 'rgba(224, 136, 92, 0.18)', color: '#f0b18c', fontFamily: "'JetBrains Mono', monospace" }}>
                 {rupiah(totalNilai)}
               </span>
             </div>
@@ -442,22 +451,34 @@ function Reports({ products, categories, transactions }) {
         </>
       ) : (
         <>
-          <div className="stats-grid">
-            <div className="stat-card stat-card-hero">
-              <div className="stat-top"><span className="stat-label">Total Transaksi</span><span className="stat-icon"><Icon name="repeat" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{transaksi.length}</span><span className="stat-sub">dalam rentang</span></div>
+          <div className="kpi-strip kpi-strip-4">
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="repeat" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Total Transaksi</span>
+                <span className="kpi-val">{transaksi.length}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Barang Masuk</span><span className="stat-icon tone-neutral"><Icon name="arrowDownLeft" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">+{totalMasuk.toLocaleString('id-ID')}</span><span className="stat-sub">unit</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="arrowDownLeft" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Barang Masuk</span>
+                <span className="kpi-val">+{totalMasuk.toLocaleString('id-ID')}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Barang Keluar</span><span className="stat-icon tone-accent"><Icon name="arrowUpRight" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">−{totalKeluar.toLocaleString('id-ID')}</span><span className="stat-sub">unit</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="arrowUpRight" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Barang Keluar</span>
+                <span className="kpi-val">−{totalKeluar.toLocaleString('id-ID')}</span>
+              </span>
             </div>
-            <div className="stat-card">
-              <div className="stat-top"><span className="stat-label">Selisih Bersih</span><span className="stat-icon tone-dark"><Icon name="chart" size={17} /></span></div>
-              <div className="stat-bottom"><span className="stat-value">{(totalMasuk - totalKeluar).toLocaleString('id-ID')}</span><span className="stat-sub">masuk − keluar</span></div>
+            <div className="kpi-item">
+              <span className="kpi-medallion"><Icon name="chart" size={18} /></span>
+              <span className="kpi-copy">
+                <span className="kpi-label">Selisih Bersih</span>
+                <span className="kpi-val">{(totalMasuk - totalKeluar).toLocaleString('id-ID')}</span>
+              </span>
             </div>
           </div>
 
@@ -501,7 +522,7 @@ function Reports({ products, categories, transactions }) {
                 <h3>Produk Paling Banyak Keluar</h3>
                 <p className="card-head-sub" style={{ color: 'var(--dark-card-muted)' }}>Prioritas barang yang paling cepat bergerak dalam rentang terpilih</p>
               </div>
-              <span className="pill" style={{ background: 'rgba(255, 107, 53, 0.18)', color: '#ff8a5c', fontFamily: "'JetBrains Mono', monospace" }}>
+              <span className="pill" style={{ background: 'rgba(224, 136, 92, 0.18)', color: '#f0b18c', fontFamily: "'JetBrains Mono', monospace" }}>
                 −{totalKeluar.toLocaleString('id-ID')} unit
               </span>
             </div>

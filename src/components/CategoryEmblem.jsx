@@ -85,8 +85,8 @@ function CategoryEmblem({ category, size = 38, variant = 'tile' }) {
             <stop offset="100%" stopColor="var(--emblem-dark-2)" />
           </linearGradient>
           <linearGradient id={`${uid}-orange`} x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FF7A45" />
-            <stop offset="100%" stopColor="#E5480E" />
+            <stop offset="0%" stopColor="#EAA880" />
+            <stop offset="100%" stopColor="#BD6239" />
           </linearGradient>
         </defs>
         {renderGlyph()}
@@ -103,8 +103,8 @@ function CategoryEmblem({ category, size = 38, variant = 'tile' }) {
             <stop offset="100%" stopColor="var(--emblem-dark-2)" />
           </linearGradient>
           <linearGradient id={`${uid}-orange`} x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FF7A45" />
-            <stop offset="100%" stopColor="#E5480E" />
+            <stop offset="0%" stopColor="#EAA880" />
+            <stop offset="100%" stopColor="#BD6239" />
           </linearGradient>
         </defs>
         {renderGlyph()}

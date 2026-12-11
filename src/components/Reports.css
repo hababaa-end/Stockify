@@ -2,7 +2,9 @@
 .rep-tabs {
   display: flex;
   background: var(--surface);
-  border: 1px solid var(--line);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 4px;
   gap: 2px;
@@ -91,7 +93,7 @@
   flex-wrap: wrap;
 }
 .rep-dates input[type='date'] {
-  background: var(--surface);
+  background: var(--surface-strong);
   border-color: var(--line-strong);
   padding: 7px 10px;
   font-size: 12.5px;
@@ -168,7 +170,7 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   font-weight: 700;
-  color: #ff8a5c;
+  color: var(--accent-light);
   flex-shrink: 0;
 }
 .rep-bar-fill {

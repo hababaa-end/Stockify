@@ -24,11 +24,8 @@ function History({ transactions, products, categories = [] }) {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Riwayat Transaksi</h1>
-          <p>{transactions.length} catatan audit pergerakan barang masuk &amp; keluar</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">{transactions.length} catatan audit pergerakan barang masuk &amp; keluar</p>
       </div>
 
       <div className="toolbar">

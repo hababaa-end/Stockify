@@ -80,11 +80,8 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Kategori Barang</h1>
-          <p>{categories.length} kategori · klik kartu untuk langsung memfilter produk</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">{categories.length} kategori · klik kartu untuk langsung memfilter produk</p>
         {isAdmin && (
           <button className="btn btn-primary" onClick={() => setModal({})}>
             <Icon name="plus" size={16} /> Tambah Kategori

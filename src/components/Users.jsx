@@ -112,11 +112,8 @@ function Users({ session }) {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Manajemen Pengguna</h1>
-          <p>{daftar.length} akun terdaftar · kontrol peran admin &amp; staff</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">{daftar.length} akun terdaftar · kontrol peran admin &amp; staff</p>
         <button className="btn btn-primary" onClick={() => setModal({})}>
           <Icon name="plus" size={16} /> Tambah Pengguna
         </button>

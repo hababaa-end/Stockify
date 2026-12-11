@@ -51,11 +51,10 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>{masuk ? 'Stock In' : 'Stock Out'}</h1>
-          <p>{masuk ? 'Catat penerimaan barang masuk dari supplier' : 'Catat pengeluaran barang keluar dari gudang'}</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">
+          {masuk ? 'Catat penerimaan barang masuk dari supplier' : 'Catat pengeluaran barang keluar dari gudang'}
+        </p>
         <span className="head-chip">
           <Icon name={mode} size={14} /> {masuk ? 'Penerimaan barang' : 'Pengeluaran barang'}
         </span>
