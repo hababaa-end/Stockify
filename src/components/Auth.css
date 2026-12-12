@@ -216,28 +216,55 @@
 }
 
 .auth-tabs {
-  display: flex;
-  background: var(--surface-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(17, 19, 25, 0.06);
   border: 1px solid var(--line);
-  border-radius: 11px;
-  padding: 4px;
+  border-radius: 12px;
+  padding: 5px;
   margin-bottom: 22px;
 }
+[data-theme='dark'] .auth-tabs {
+  background: rgba(0, 0, 0, 0.42);
+  border-color: rgba(255, 255, 255, 0.08);
+}
 .auth-tabs button {
-  flex: 1;
-  border: none;
-  background: none;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 13px;
+  position: relative;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--muted);
-  transition: all 0.15s;
+  transition: all 0.16s ease;
+}
+.auth-tabs button:hover:not(.active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.05);
 }
 .auth-tabs button.active {
-  background: var(--surface-strong);
+  background: #ffffff;
   color: var(--ink);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--accent-border);
+  box-shadow: 0 4px 12px rgba(24, 26, 32, 0.08);
+}
+[data-theme='dark'] .auth-tabs button.active {
+  background: rgba(224, 136, 92, 0.22);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.auth-tabs button.active::after {
+  content: '';
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--accent);
 }
 
 .auth-card h2 {

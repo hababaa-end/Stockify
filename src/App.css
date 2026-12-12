@@ -1435,7 +1435,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   border-radius: 7px;
@@ -1446,8 +1446,14 @@
 .view-toggle button:hover { color: var(--ink); }
 .view-toggle button.active {
   background: var(--surface-strong);
+  border-color: var(--accent-border);
   color: var(--ink);
   box-shadow: var(--shadow-sm);
+}
+[data-theme='dark'] .view-toggle button.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: #ffffff;
 }
 
 .btn {
