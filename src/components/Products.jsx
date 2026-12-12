@@ -185,11 +185,8 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Manajemen Produk</h1>
-          <p>{products.length} jenis barang terdaftar · klik item untuk detail &amp; aksi cepat</p>
-        </div>
+      <div className="sub-head">
+        <p className="sub-head-desc">{products.length} jenis barang terdaftar · klik item untuk detail &amp; aksi cepat</p>
         <button className="btn btn-primary" onClick={() => setModal({})}>
           <Icon name="plus" size={16} /> Tambah Produk
         </button>

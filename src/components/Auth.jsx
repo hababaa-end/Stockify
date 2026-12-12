@@ -68,7 +68,7 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
                   </div>
                 </div>
                 <div className="auth-preview-right">
-                  <StockMeter stock={24} minStock={10} segments={8} compact />
+                  <StockMeter stock={24} minStock={10} compact />
                   <span className="auth-preview-qty">24 pcs</span>
                 </div>
               </div>
@@ -81,7 +81,7 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
                   </div>
                 </div>
                 <div className="auth-preview-right">
-                  <StockMeter stock={8} minStock={6} segments={8} compact />
+                  <StockMeter stock={8} minStock={6} compact />
                   <span className="auth-preview-qty">8 roll</span>
                 </div>
               </div>
@@ -99,7 +99,7 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
       <div className="auth-right">
         <button
           type="button"
-          className="topbar-icon-btn auth-theme-btn"
+          className="glass-icon-btn auth-theme-btn"
           onClick={onToggleTheme}
           title={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
           aria-label={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}

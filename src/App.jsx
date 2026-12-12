@@ -1,5 +1,5 @@
-// src/App.jsx
-import { useEffect, useState } from 'react'
+// src/App.jsx — Transparent Sidebar + Editorial Header + Floating User Pill Menu (Reference 3)
+import { useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
 import Sidebar from './components/Sidebar'
 import Dashboard from './components/Dashboard'
@@ -15,15 +15,15 @@ import { statusStok } from './utils'
 import './App.css'
 import './loading.css'
 
-const PAGE_META = {
-  dashboard: { title: 'Dashboard', sub: 'Ringkasan operasional gudang' },
-  produk: { title: 'Manajemen Produk', sub: 'Katalog barang & kesehatan stok' },
-  kategori: { title: 'Kategori Barang', sub: 'Klasifikasi & identitas visual' },
-  masuk: { title: 'Stock In', sub: 'Pencatatan penerimaan barang' },
-  keluar: { title: 'Stock Out', sub: 'Pencatatan pengeluaran barang' },
-  riwayat: { title: 'Riwayat Transaksi', sub: 'Jejak audit pergerakan stok' },
-  laporan: { title: 'Laporan & Analitik', sub: 'Valuasi persediaan & ekspor' },
-  pengguna: { title: 'Manajemen Pengguna', sub: 'Kontrol akses admin & staff' },
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  produk: 'Produk',
+  kategori: 'Kategori',
+  masuk: 'Stock In',
+  keluar: 'Stock Out',
+  riwayat: 'Riwayat',
+  laporan: 'Laporan',
+  pengguna: 'Pengguna',
 }
 
 function getInitialTheme() {
@@ -41,6 +41,7 @@ function App() {
   const [theme, setTheme] = useState(getInitialTheme)
   const [page, setPage] = useState('dashboard')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [status, setStatus] = useState('loading')
   const [errorMsg, setErrorMsg] = useState('')
   const [reload, setReload] = useState(0)
@@ -50,14 +51,28 @@ function App() {
   const [transactions, setTransactions] = useState([])
   const [toast, setToast] = useState(null)
 
-  // Cross-page smart shortcuts (kategori -> produk filter, drawer -> stock in/out)
   const [productFilterPreset, setProductFilterPreset] = useState(null)
   const [stockPresetProductId, setStockPresetProductId] = useState('')
+  const userMenuRef = useRef(null)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     try { localStorage.setItem('stockify_theme', theme) } catch { /* ignore */ }
   }, [theme])
+
+  useEffect(() => {
+    if (!userMenuOpen) return
+    const onOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) setUserMenuOpen(false)
+    }
+    const onEsc = (e) => { if (e.key === 'Escape') setUserMenuOpen(false) }
+    document.addEventListener('mousedown', onOutside)
+    document.addEventListener('keydown', onEsc)
+    return () => {
+      document.removeEventListener('mousedown', onOutside)
+      document.removeEventListener('keydown', onEsc)
+    }
+  }, [userMenuOpen])
 
   const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
 
@@ -113,6 +128,7 @@ function App() {
     }
     setPage(p)
     setSidebarOpen(false)
+    setUserMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const muatUlang = () => setReload((n) => n + 1)
@@ -126,6 +142,7 @@ function App() {
   }
 
   const keluar = () => {
+    setUserMenuOpen(false)
     api.setToken(null)
     setSession(null)
     setProducts([])
@@ -197,6 +214,7 @@ function App() {
   }
 
   const resetDemo = async () => {
+    setUserMenuOpen(false)
     if (!window.confirm('Reset semua data di database ke contoh awal? Data yang kamu buat akan hilang.')) return
     try {
       await api.resetDemo()
@@ -211,9 +229,8 @@ function App() {
 
   const isAdmin = session?.user?.role === 'admin'
   const alertCount = products.filter((p) => statusStok(p) !== 'aman').length
-  const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   const inisial = (session?.user?.name || '?').charAt(0).toUpperCase()
-  const meta = PAGE_META[page] || PAGE_META.dashboard
+  const pageTitle = PAGE_TITLES[page] || 'Dashboard'
 
   return (
     <div className="app">
@@ -223,62 +240,69 @@ function App() {
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         alertCount={alertCount}
-        onReset={resetDemo}
         isAdmin={isAdmin}
-        user={session?.user}
       />
       {sidebarOpen && <div className="scrim scrim-nav" onClick={() => setSidebarOpen(false)} />}
 
       <div className="main">
-        <header className="topbar">
-          <div className="topbar-left">
+        <header className="editorial-header">
+          <div className="editorial-left">
             <button className="hamburger" onClick={() => setSidebarOpen(true)} aria-label="Buka menu">
               <Icon name="menu" size={19} />
             </button>
-            <div className="topbar-crumb">
-              <span className="topbar-title">{meta.title}</span>
-              <span className="topbar-sep" aria-hidden="true">/</span>
-              <span className="topbar-sub">{meta.sub}</span>
-            </div>
+            <h1 className="editorial-title">{pageTitle}</h1>
           </div>
 
-          <div className="topbar-right">
-            <span className="date-chip">
-              <Icon name="calendar" size={14} /> {tanggal}
-            </span>
-
+          <div className="editorial-right">
             <button
-              className="topbar-icon-btn"
+              className="glass-icon-btn"
               onClick={toggleTheme}
               title={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
               aria-label={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
             >
-              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
+              <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
             </button>
 
             <button
-              className="topbar-icon-btn bell"
+              className="glass-icon-btn bell"
               onClick={() => navigate('produk', { status: 'menipis' })}
-              title="Lihat stok perlu perhatian"
-              aria-label="Notifikasi stok perlu perhatian"
+              title="Stok perlu perhatian"
+              aria-label="Stok perlu perhatian"
             >
-              <Icon name="bell" size={17} />
+              <Icon name="bell" size={16} />
               {alertCount > 0 && <span className="bell-badge">{alertCount}</span>}
             </button>
 
-            <div className="topbar-divider" aria-hidden="true" />
+            <div className="user-pill-wrap" ref={userMenuRef}>
+              <button
+                type="button"
+                className={`user-pill ${userMenuOpen ? 'open' : ''}`}
+                onClick={() => setUserMenuOpen((o) => !o)}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+              >
+                <span className="avatar">{inisial}</span>
+                <span className="user-pill-name">{session?.user?.name}</span>
+                <Icon name="chevronRight" size={14} className="user-pill-chev" />
+              </button>
 
-            <div className="user-chip">
-              <span className="avatar">{inisial}</span>
-              <span className="user-meta">
-                <b>{session?.user?.name}</b>
-                <small>{session?.user?.role}</small>
-              </span>
+              {userMenuOpen && (
+                <div className="user-popover" role="menu">
+                  <div className="user-popover-head">
+                    <b>{session?.user?.name}</b>
+                    <span>@{session?.user?.username} · {session?.user?.role}</span>
+                  </div>
+                  {isAdmin && (
+                    <button type="button" className="user-popover-item" onClick={resetDemo}>
+                      <Icon name="refresh" size={15} /> Reset data demo
+                    </button>
+                  )}
+                  <button type="button" className="user-popover-item danger" onClick={keluar}>
+                    <Icon name="logout" size={15} /> Keluar
+                  </button>
+                </div>
+              )}
             </div>
-
-            <button className="topbar-icon-btn logout-btn" onClick={keluar} title="Keluar" aria-label="Keluar">
-              <Icon name="logout" size={17} />
-            </button>
           </div>
         </header>
 
@@ -288,7 +312,7 @@ function App() {
               <span className="spinner" aria-hidden="true" />
               <div>
                 <b>Memuat data gudang...</b>
-                <p>Mengambil produk, kategori, dan transaksi terbaru dari database.</p>
+                <p>Mengambil produk, kategori, dan transaksi terbaru.</p>
               </div>
             </div>
           )}

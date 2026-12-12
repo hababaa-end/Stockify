@@ -1,10 +1,10 @@
-// src/components/Sidebar.jsx — Full-height Modern Sidebar
+// src/components/Sidebar.jsx — Transparent Atmospheric Sidebar ala Reference 3 (HReazec)
 import Icon from './Icon'
 
-function Sidebar({ page, onNavigate, open, onClose, alertCount, onReset, isAdmin, user }) {
+function Sidebar({ page, onNavigate, open, onClose, alertCount, isAdmin }) {
   const GRUP = [
     {
-      judul: 'Utama',
+      judul: 'Menu Utama',
       items: [
         { id: 'dashboard', icon: 'grid', label: 'Dashboard' },
         { id: 'produk', icon: 'package', label: 'Produk' },
@@ -12,21 +12,15 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, onReset, isAdmin
       ],
     },
     {
-      judul: 'Pergerakan Stok',
+      judul: 'Manajemen Stok',
       items: [
         { id: 'masuk', icon: 'in', label: 'Stock In' },
         { id: 'keluar', icon: 'out', label: 'Stock Out' },
         { id: 'riwayat', icon: 'clock', label: 'Riwayat' },
+        { id: 'laporan', icon: 'chart', label: 'Laporan' },
+        ...(isAdmin ? [{ id: 'pengguna', icon: 'users', label: 'Pengguna' }] : []),
       ],
     },
-    {
-      judul: 'Analitik',
-      items: [{ id: 'laporan', icon: 'chart', label: 'Laporan' }],
-    },
-    ...(isAdmin ? [{
-      judul: 'Administrasi',
-      items: [{ id: 'pengguna', icon: 'users', label: 'Pengguna' }],
-    }] : []),
   ]
 
   return (
@@ -34,17 +28,14 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, onReset, isAdmin
       <div className="sidebar-brand">
         <button className="brand" onClick={() => onNavigate('dashboard')}>
           <img src="/logo.svg" alt="Logo Stockify" className="brand-logo" />
-          <div className="brand-text">
-            <span className="brand-name">Stockify</span>
-            <span className="brand-sub">Warehouse OS</span>
-          </div>
+          <span className="brand-name">Stockify</span>
         </button>
         <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Tutup menu">
           <Icon name="x" size={18} />
         </button>
       </div>
 
-      <nav className="menu">
+      <nav className="menu" aria-label="Navigasi utama">
         {GRUP.map((g) => (
           <div className="menu-grup" key={g.judul}>
             <p className="menu-judul">{g.judul}</p>
@@ -64,25 +55,6 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, onReset, isAdmin
           </div>
         ))}
       </nav>
-
-      <div className="sidebar-foot">
-        <div className="role-box">
-          <div className="role-box-head">
-            <span className="role-dot" />
-            <span className="role-label">{isAdmin ? 'Administrator' : 'Staff Operasional'}</span>
-          </div>
-          <p className="role-desc">
-            {isAdmin
-              ? `Masuk sebagai @${user?.username || 'admin'} · akses penuh.`
-              : `Masuk sebagai @${user?.username || 'staff'} · kelola stok & produk.`}
-          </p>
-          {isAdmin && (
-            <button className="btn-reset-subtle" onClick={onReset}>
-              <Icon name="refresh" size={13} /> Reset data demo
-            </button>
-          )}
-        </div>
-      </div>
     </aside>
   )
 }
