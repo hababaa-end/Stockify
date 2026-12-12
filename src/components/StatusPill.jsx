@@ -1,12 +1,12 @@
-// src/components/StatusPill.jsx
+// src/components/StatusPill.jsx — Quiet semantic status dot + sentence-case label
 import { labelStatus, statusStok } from '../utils'
 
 function StatusPill({ product }) {
   const s = statusStok(product)
   return (
-    <span className={`pill pill-${s}`}>
-      <span className="pill-dot" aria-hidden="true" />
-      {labelStatus[s]}
+    <span className={`status-tag status-${s}`}>
+      <span className="status-dot" aria-hidden="true" />
+      <span>{labelStatus[s]}</span>
     </span>
   )
 }

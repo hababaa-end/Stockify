@@ -113,7 +113,7 @@ const MAP = {
 
 export const ICON_NAMES = Object.keys(MAP)
 
-function Icon({ name, size = 18, strokeWidth = 1.9, className = '' }) {
+function Icon({ name, size = 16, strokeWidth = 1.5, className = '' }) {
   const Cmp = MAP[name] || Box
   return <Cmp size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" />
 }

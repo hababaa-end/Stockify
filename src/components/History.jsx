@@ -1,16 +1,13 @@
-// src/components/History.jsx
+// src/components/History.jsx — Clean Audit Trail Table
 import { useState } from 'react'
 import Icon from './Icon'
-import CategoryEmblem from './CategoryEmblem'
 import { tanggalJam } from '../utils'
 
-function History({ transactions, products, categories = [] }) {
+function History({ transactions, products }) {
   const [jenis, setJenis] = useState('all')
   const [search, setSearch] = useState('')
 
   const getProduk = (id) => products.find((p) => p.id === id)
-  const getKategori = (catId) => categories.find((c) => c.id === catId)
-
   const countIn = transactions.filter((t) => t.type === 'in').length
   const countOut = transactions.filter((t) => t.type === 'out').length
 
@@ -25,23 +22,22 @@ function History({ transactions, products, categories = [] }) {
   return (
     <div className="page">
       <div className="sub-head">
-        <p className="sub-head-desc">{transactions.length} catatan audit pergerakan barang masuk &amp; keluar</p>
+        <p className="sub-head-desc">{transactions.length} catatan audit pergerakan barang masuk dan keluar</p>
       </div>
 
       <div className="toolbar">
         <div className="search-box">
           <Icon name="search" size={16} />
-          <input placeholder="Cari nama produk, catatan, atau pengguna..." value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder="Cari produk, catatan, atau pengguna" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <div className="chips">
+        <div className="seg-tabs" role="tablist" aria-label="Filter jenis transaksi">
           {[
             ['all', 'Semua', transactions.length],
             ['in', 'Masuk', countIn],
             ['out', 'Keluar', countOut],
           ].map(([v, l, n]) => (
-            <button key={v} className={`chip ${jenis === v ? 'active' : ''}`} onClick={() => setJenis(v)}>
-              {v !== 'all' && <Icon name={v === 'in' ? 'arrowDownLeft' : 'arrowUpRight'} size={13} />}
-              {l} <span className="chip-count">{n}</span>
+            <button type="button" key={v} className={jenis === v ? 'active' : ''} onClick={() => setJenis(v)}>
+              {l} <span className="seg-count">{n}</span>
             </button>
           ))}
         </div>
@@ -63,32 +59,26 @@ function History({ transactions, products, categories = [] }) {
             {hasil.length === 0 && (
               <tr>
                 <td colSpan="6">
-                  <div className="empty"><Icon name="search" size={16} /> Tidak ada transaksi yang cocok.</div>
+                  <div className="empty"><Icon name="search" size={16} /> Tidak ada transaksi yang cocok</div>
                 </td>
               </tr>
             )}
             {hasil.map((t) => {
               const p = getProduk(t.productId)
-              const c = p ? getKategori(p.categoryId) : null
               return (
                 <tr key={t.id}>
                   <td className="cell-sub" style={{ whiteSpace: 'nowrap' }}>{tanggalJam(t.date)}</td>
                   <td>
-                    <span className={`pill ${t.type === 'in' ? 'pill-aman' : 'pill-habis'}`}>
-                      <Icon name={t.type === 'in' ? 'arrowDownLeft' : 'arrowUpRight'} size={12} />
-                      {t.type === 'in' ? 'Masuk' : 'Keluar'}
+                    <span className={`status-tag ${t.type === 'in' ? 'status-aman' : 'status-habis'}`}>
+                      <span className="status-dot" />
+                      <span>{t.type === 'in' ? 'Masuk' : 'Keluar'}</span>
                     </span>
                   </td>
                   <td>
-                    <div className="prod-cell">
-                      <CategoryEmblem category={c} size={34} />
-                      <div className="prod-meta">
-                        <p className="cell-name">{p?.name ?? '(produk dihapus)'}</p>
-                        {p?.sku && <span className="sku-code">{p.sku}</span>}
-                      </div>
-                    </div>
+                    <p className="cell-name">{p?.name ?? '(produk dihapus)'}</p>
+                    {p?.sku && <span className="sku-meta">{p.sku}</span>}
                   </td>
-                  <td className={`num trx-qty ${t.type}`}>{t.type === 'in' ? '+' : '−'}{t.qty}</td>
+                  <td className={`num feed-qty ${t.type}`}>{t.type === 'in' ? '+' : '−'}{t.qty}</td>
                   <td>{t.note && t.note !== '-' ? t.note : <span className="cell-sub">Tanpa catatan</span>}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>{t.user}</td>
                 </tr>

@@ -1,10 +1,10 @@
-// src/components/StockForm.jsx — Searchable Rich CustomSelect + Bespoke Emblems
+// src/components/StockForm.jsx — Quiet Chrome, Searchable CustomSelect, Threshold Preview
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 import StockMeter from './StockMeter'
-import CategoryEmblem from './CategoryEmblem'
 import CustomSelect from './CustomSelect'
+import { getCategoryDotColor } from '../categoryVisuals'
 import { tanggalJam } from '../utils'
 
 function StockForm({ mode, products, categories = [], transactions, onSubmit, initialProductId = '' }) {
@@ -17,7 +17,6 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
 
   const getKategori = (id) => categories.find((c) => c.id === id)
   const produk = products.find((p) => p.id === productId)
-  const kategori = produk ? getKategori(produk.categoryId) : null
   const jumlah = Number(qty) || 0
   const kurang = !masuk && produk && jumlah > produk.stock
   const stokSesudah = produk ? produk.stock + (masuk ? jumlah : -jumlah) : null
@@ -53,38 +52,34 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
     <div className="page">
       <div className="sub-head">
         <p className="sub-head-desc">
-          {masuk ? 'Catat penerimaan barang masuk dari supplier' : 'Catat pengeluaran barang keluar dari gudang'}
+          {masuk ? 'Catat penerimaan barang masuk dari supplier' : 'Catat pengeluaran barang dari gudang'}
         </p>
-        <span className="head-chip">
-          <Icon name={mode} size={14} /> {masuk ? 'Penerimaan barang' : 'Pengeluaran barang'}
-        </span>
       </div>
 
       <div className="grid-2">
         <form className="card" onSubmit={submit}>
           <div className="card-head">
-            <h3>{masuk ? 'Form Barang Masuk' : 'Form Barang Keluar'}</h3>
+            <h3>{masuk ? 'Catat barang masuk' : 'Catat barang keluar'}</h3>
           </div>
           <label>
-            Pilih Produk
+            Pilih produk
             <CustomSelect
               className="cselect-full"
               searchable
-              searchPlaceholder="Cari nama produk atau SKU..."
-              placeholder="— Pilih produk —"
+              searchPlaceholder="Cari produk atau SKU"
+              placeholder="Pilih produk"
               value={productId}
               onChange={(val) => { setProductId(val); setError('') }}
               options={productOptions}
               renderValue={(o) => (
                 <>
-                  <CategoryEmblem category={o.category} size={20} variant="inline" />
+                  <span className="cat-dot" style={{ background: getCategoryDotColor(o.category) }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.label}</span>
-                  <span className="sku-code" style={{ marginTop: 0, marginLeft: 'auto' }}>{o.product.sku}</span>
+                  <span className="mono cell-sub" style={{ marginLeft: 'auto' }}>{o.product.sku}</span>
                 </>
               )}
               renderOption={(o) => (
                 <div className="cselect-prod">
-                  <CategoryEmblem category={o.category} size={30} />
                   <div className="cselect-prod-info">
                     <span className="cselect-prod-name">{o.product.name}</span>
                     <div className="cselect-prod-meta">
@@ -117,17 +112,17 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
             </div>
           </label>
           <label>
-            Catatan Transaksi
+            Catatan transaksi
             <input
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={masuk ? 'cth: PO #1083 dari supplier' : 'cth: packing pesanan marketplace'}
+              placeholder={masuk ? 'PO #1083 dari supplier' : 'Packing pesanan marketplace'}
             />
           </label>
 
           {kurang && (
             <p className="form-error">
-              <Icon name="alert" size={14} /> Stok tidak cukup! {produk.name} hanya tersisa {produk.stock} {produk.unit}.
+              <Icon name="alert" size={14} /> Stok tidak cukup, {produk.name} tersisa {produk.stock} {produk.unit}
             </p>
           )}
           {error && !kurang && (
@@ -137,28 +132,26 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
           )}
 
           <button
-            className={`btn ${masuk ? 'btn-accent' : 'btn-danger-solid'} btn-block`}
+            type="submit"
+            className={`btn ${masuk ? 'btn-primary' : 'btn-danger-solid'} btn-block`}
             disabled={!produk || jumlah < 1 || kurang || kirim}
           >
-            <Icon name={mode} size={16} /> {kirim ? 'Menyimpan...' : masuk ? 'Simpan Barang Masuk' : 'Simpan Barang Keluar'}
+            <Icon name={mode} size={15} /> {kirim ? 'Menyimpan...' : masuk ? 'Simpan barang masuk' : 'Simpan barang keluar'}
           </button>
         </form>
 
         <div className="card">
           <div className="card-head">
-            <h3>Pratinjau Perubahan Stok</h3>
+            <h3>Pratinjau perubahan stok</h3>
           </div>
           {!produk ? (
-            <p className="empty">Pilih produk di sebelah kiri untuk melihat simulasi stok sebelum &amp; sesudah.</p>
+            <p className="empty">Pilih produk untuk melihat simulasi stok sebelum dan sesudah</p>
           ) : (
             <>
               <div className="preview-head">
-                <div className="prod-cell">
-                  <CategoryEmblem category={kategori} size={40} />
-                  <div className="prod-meta">
-                    <p className="cell-name">{produk.name}</p>
-                    <span className="sku-code">{produk.sku}</span>
-                  </div>
+                <div>
+                  <p className="cell-name">{produk.name}</p>
+                  <span className="sku-meta">{produk.sku}</span>
                 </div>
                 <StatusPill product={produk} />
               </div>
@@ -168,7 +161,7 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
                   <span>Sekarang</span>
                   <b>{produk.stock}</b>
                 </div>
-                <span className={`flow-arrow ${masuk ? 'in' : 'out'}`}>
+                <span className={`flow-delta ${masuk ? 'in' : 'out'}`}>
                   {masuk ? '+' : '−'}{jumlah}
                 </span>
                 <div>
@@ -178,16 +171,16 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
               </div>
 
               {!kurang && (
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, padding: '10px 12px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 10 }}>
-                  <span className="cell-sub">Proyeksi level stok (min {produk.minStock} {produk.unit})</span>
-                  <StockMeter stock={stokSesudah} minStock={produk.minStock} segments={10} compact />
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, padding: '10px 12px', background: 'var(--surface-raised)', borderRadius: 8 }}>
+                  <span className="cell-sub">Proyeksi stok (min {produk.minStock} {produk.unit})</span>
+                  <StockMeter stock={stokSesudah} minStock={produk.minStock} />
                 </div>
               )}
 
               <p className="hint">
                 {masuk
-                  ? 'Barang masuk akan menambah stok secara atomik dan tercatat otomatis di Riwayat.'
-                  : 'Barang keluar mengurangi stok. Sistem menolak jika jumlah melebihi stok tersedia.'}
+                  ? 'Barang masuk menambah stok dan langsung tercatat pada halaman Riwayat.'
+                  : 'Barang keluar mengurangi stok. Sistem menolak jika melebihi stok tersedia.'}
               </p>
             </>
           )}
@@ -196,22 +189,19 @@ function StockForm({ mode, products, categories = [], transactions, onSubmit, in
 
       <section className="card">
         <div className="card-head">
-          <h3>{masuk ? 'Barang Masuk Terbaru' : 'Barang Keluar Terbaru'}</h3>
+          <h3>{masuk ? 'Barang masuk terbaru' : 'Barang keluar terbaru'}</h3>
         </div>
         {riwayat.length === 0 ? (
-          <p className="empty">Belum ada transaksi jenis ini.</p>
+          <p className="empty">Belum ada transaksi jenis ini</p>
         ) : (
-          <ul className="trx-list">
+          <ul className="feed-list">
             {riwayat.map((t) => (
-              <li key={t.id}>
-                <span className={`trx-ico ${t.type}`}>
-                  <Icon name={t.type === 'in' ? 'arrowDownLeft' : 'arrowUpRight'} size={14} />
-                </span>
-                <div className="trx-info">
-                  <p>{namaProduk(t.productId)}</p>
-                  <span>{t.note && t.note !== '-' ? t.note : 'Tanpa catatan'} · {tanggalJam(t.date)} · {t.user}</span>
+              <li className="feed-row" key={t.id}>
+                <div className="feed-main">
+                  <p className="feed-title">{namaProduk(t.productId)}</p>
+                  <p className="feed-meta">{t.note && t.note !== '-' ? t.note : 'Tanpa catatan'} · {tanggalJam(t.date)} · {t.user}</p>
                 </div>
-                <span className={`trx-qty ${t.type}`}>{masuk ? '+' : '−'}{t.qty}</span>
+                <span className={`feed-qty ${t.type}`}>{masuk ? '+' : '−'}{t.qty}</span>
               </li>
             ))}
           </ul>

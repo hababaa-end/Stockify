@@ -1,8 +1,7 @@
-// src/components/Auth.jsx
+// src/components/Auth.jsx — Plain Copy, Theme-Adaptive Split, Real Stock Ledger Preview
 import { useState } from 'react'
 import Icon from './Icon'
 import StockMeter from './StockMeter'
-import CategoryEmblem from './CategoryEmblem'
 import * as api from '../api'
 import './Auth.css'
 
@@ -38,99 +37,88 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
 
   return (
     <div className="auth">
-      <div className="auth-brand">
+      <div className="auth-left">
         <div className="auth-brand-top">
-          <img src="/logo.svg" alt="Logo Stockify" className="auth-logo" />
+          <img src="/logo.svg" alt="Stockify" className="auth-logo" />
           <span className="auth-brand-name">Stockify</span>
-          <span className="auth-brand-badge">Warehouse OS</span>
         </div>
 
         <div className="auth-hero">
-          <h1>
-            Kendalikan stok gudang dengan <span>presisi</span>.
-          </h1>
+          <h1>Catat stok masuk, keluar, dan batas minimum gudang</h1>
           <p className="auth-tag">
-            Pantau barang masuk, barang keluar, ambang stok minimum, dan valuasi persediaan secara real-time dalam satu ruang kerja minimalis.
+            Satu ruang kerja untuk melacak ketersediaan barang, pergerakan harian, dan nilai persediaan bersama tim gudang.
           </p>
 
-          <div className="auth-preview" aria-hidden="true">
-            <div className="auth-preview-head">
-              <span>LIVE INVENTORY TELEMETRY</span>
-              <span className="auth-live-pill"><i /> Sinkron</span>
+          <div className="auth-ledger" aria-hidden="true">
+            <div className="auth-ledger-head">
+              <span>Contoh posisi stok</span>
+              <span>Stok / batas min</span>
             </div>
-            <div className="auth-preview-rows">
-              <div className="auth-preview-row">
-                <div className="auth-preview-item">
-                  <CategoryEmblem category={{ name: 'Elektronik' }} size={34} />
-                  <div>
-                    <b>Mouse Wireless M185</b>
-                    <small>ELK-001 · Elektronik</small>
-                  </div>
-                </div>
-                <div className="auth-preview-right">
-                  <StockMeter stock={24} minStock={10} compact />
-                  <span className="auth-preview-qty">24 pcs</span>
-                </div>
+            <div className="auth-ledger-row">
+              <div>
+                <b>Mouse Wireless Logitech M185</b>
+                <small>ELK-001 · Elektronik</small>
               </div>
-              <div className="auth-preview-row">
-                <div className="auth-preview-item">
-                  <CategoryEmblem category={{ name: 'Kemasan' }} size={34} />
-                  <div>
-                    <b>Bubble Wrap 50m</b>
-                    <small>PKG-003 · Kemasan</small>
-                  </div>
-                </div>
-                <div className="auth-preview-right">
-                  <StockMeter stock={8} minStock={6} compact />
-                  <span className="auth-preview-qty">8 roll</span>
-                </div>
+              <StockMeter stock={24} minStock={10} compact />
+              <span className="auth-ledger-qty">24 pcs</span>
+            </div>
+            <div className="auth-ledger-row">
+              <div>
+                <b>Spidol Whiteboard Snowman</b>
+                <small>ATK-004 · Alat Tulis Kantor</small>
               </div>
+              <StockMeter stock={6} minStock={12} compact />
+              <span className="auth-ledger-qty">6 pcs</span>
+            </div>
+            <div className="auth-ledger-row">
+              <div>
+                <b>Kardus 40×30×30 cm</b>
+                <small>PKG-001 · Kemasan</small>
+              </div>
+              <StockMeter stock={120} minStock={40} compact />
+              <span className="auth-ledger-qty">120 pcs</span>
             </div>
           </div>
         </div>
 
-        <ul className="auth-points">
-          <li><Icon name="package" size={15} /> Katalog &amp; SKU terstruktur</li>
-          <li><Icon name="repeat" size={15} /> Audit barang masuk &amp; keluar</li>
-          <li><Icon name="shield" size={15} /> Kontrol peran admin &amp; staff</li>
-        </ul>
+        <p className="auth-foot">Stockify · Sistem persediaan dan audit stok</p>
       </div>
 
       <div className="auth-right">
         <button
           type="button"
-          className="glass-icon-btn auth-theme-btn"
+          className="ctrl-icon-btn auth-theme-btn"
           onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
-          aria-label={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+          title={theme === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
+          aria-label={theme === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
         >
-          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={17} />
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
         </button>
 
         <form className="auth-card" onSubmit={submit}>
-          <div className="auth-tabs">
-            <button type="button" className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError('') }}>
+          <div className="auth-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'active' : ''} onClick={() => { setMode('login'); setError('') }}>
               Masuk
             </button>
-            <button type="button" className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>
+            <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'active' : ''} onClick={() => { setMode('register'); setError('') }}>
               Daftar
             </button>
           </div>
 
-          <h2>{mode === 'login' ? 'Selamat datang kembali' : 'Buat akun baru'}</h2>
+          <h2>{mode === 'login' ? 'Masuk ke Stockify' : 'Buat akun baru'}</h2>
           <p className="auth-sub">
-            {mode === 'login' ? 'Masuk untuk mengakses dashboard gudang Stockify.' : 'Akun baru otomatis terdaftar sebagai staff operasional.'}
+            {mode === 'login' ? 'Gunakan akun admin atau staff untuk membuka persediaan' : 'Akun baru otomatis terdaftar sebagai staff'}
           </p>
 
           {mode === 'register' && (
             <label>
-              Nama Lengkap
-              <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="cth: Rina Sari" />
+              Nama lengkap
+              <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Rina Sari" />
             </label>
           )}
           <label>
             Username
-            <input value={form.username} onChange={(e) => set('username', e.target.value)} placeholder="cth: habib" autoComplete="username" />
+            <input value={form.username} onChange={(e) => set('username', e.target.value)} placeholder="habib" autoComplete="username" />
           </label>
           <label>
             Password
@@ -155,19 +143,19 @@ function Auth({ onMasuk, theme, onToggleTheme }) {
 
           {error && <p className="form-error"><Icon name="alert" size={14} /> {error}</p>}
 
-          <button className="btn btn-accent btn-block" disabled={busy}>
-            <Icon name="lock" size={15} /> {busy ? 'Memproses...' : mode === 'login' ? 'Masuk ke Dashboard' : 'Daftar & Masuk'}
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+            {busy ? 'Memproses...' : mode === 'login' ? 'Masuk' : 'Daftar dan masuk'}
           </button>
 
           <div className="auth-demo">
-            <p className="auth-demo-title">Isi cepat akun demo</p>
+            <p className="auth-demo-title">Akun contoh (klik untuk isi otomatis)</p>
             <div className="auth-demo-grid">
               <button type="button" className="demo-btn" onClick={() => fillDemo('habib', 'admin123')}>
-                <strong><Icon name="shield" size={13} /> Admin</strong>
+                <strong>Admin</strong>
                 <span>habib / admin123</span>
               </button>
               <button type="button" className="demo-btn" onClick={() => fillDemo('rina', 'staff123')}>
-                <strong><Icon name="users" size={13} /> Staff</strong>
+                <strong>Staff</strong>
                 <span>rina / staff123</span>
               </button>
             </div>

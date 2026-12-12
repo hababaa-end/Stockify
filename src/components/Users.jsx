@@ -1,4 +1,4 @@
-// src/components/Users.jsx — Themed CustomSelect Role Picker
+// src/components/Users.jsx — Clean Users Table & Role CustomSelect
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import CustomSelect from './CustomSelect'
@@ -6,8 +6,8 @@ import * as api from '../api'
 import { tanggalJam } from '../utils'
 
 const ROLE_OPTIONS = [
-  { value: 'staff', label: 'Staff', sub: 'Operasional harian (stok & produk)' },
-  { value: 'admin', label: 'Admin', sub: 'Akses penuh termasuk pengguna & kategori' },
+  { value: 'staff', label: 'Staff', sub: 'Operasional harian (stok dan produk)' },
+  { value: 'admin', label: 'Admin', sub: 'Akses penuh termasuk pengguna dan kategori' },
 ]
 
 function UserForm({ user, onSave, onClose }) {
@@ -43,19 +43,19 @@ function UserForm({ user, onSave, onClose }) {
   return (
     <div className="overlay" onClick={onClose}>
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3><Icon name="users" size={17} /> {user ? 'Edit Pengguna' : 'Tambah Pengguna'}</h3>
+        <h3><Icon name="users" size={16} /> {user ? 'Edit pengguna' : 'Tambah pengguna'}</h3>
         <label>
-          Nama Lengkap
-          <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="cth: Rina Sari" />
+          Nama lengkap
+          <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Rina Sari" />
         </label>
         {!user && (
           <label>
             Username
-            <input value={form.username} onChange={(e) => set('username', e.target.value)} placeholder="3-20 karakter, huruf/angka/_" />
+            <input value={form.username} onChange={(e) => set('username', e.target.value)} placeholder="3–20 karakter, huruf, angka, atau _" />
           </label>
         )}
         <label>
-          {user ? 'Password Baru (kosongkan jika tidak diganti)' : 'Password'}
+          {user ? 'Password baru (kosongkan jika tidak diganti)' : 'Password'}
           <input type="password" value={form.password} onChange={(e) => set('password', e.target.value)} placeholder="Minimal 6 karakter" />
         </label>
         <label>
@@ -113,9 +113,9 @@ function Users({ session }) {
   return (
     <div className="page">
       <div className="sub-head">
-        <p className="sub-head-desc">{daftar.length} akun terdaftar · kontrol peran admin &amp; staff</p>
-        <button className="btn btn-primary" onClick={() => setModal({})}>
-          <Icon name="plus" size={16} /> Tambah Pengguna
+        <p className="sub-head-desc">{daftar.length} akun terdaftar · kontrol peran admin dan staff</p>
+        <button type="button" className="btn btn-primary" onClick={() => setModal({})}>
+          <Icon name="plus" size={16} /> Tambah pengguna
         </button>
       </div>
 
@@ -125,7 +125,7 @@ function Users({ session }) {
         <table>
           <thead>
             <tr>
-              <th>Pengguna</th>
+              <th>Nama</th>
               <th>Username</th>
               <th>Peran</th>
               <th>Dibuat</th>
@@ -136,33 +136,27 @@ function Users({ session }) {
             {daftar.map((u) => (
               <tr key={u.id}>
                 <td>
-                  <div className="prod-cell">
-                    <span className="avatar" style={{ width: 32, height: 32, fontSize: 12.5 }}>
-                      {(u.name || '?').charAt(0).toUpperCase()}
-                    </span>
-                    <div className="prod-meta" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <p className="cell-name">{u.name}</p>
-                      {u.id === session.user.id && (
-                        <span className="cat-badge cat-badge-accent">Kamu</span>
-                      )}
-                    </div>
-                  </div>
+                  <span className="cell-name">{u.name}</span>
+                  {u.id === session.user.id && <span className="cell-sub" style={{ marginLeft: 8 }}>(akun saat ini)</span>}
                 </td>
-                <td><span className="sku-code" style={{ marginTop: 0 }}>@{u.username}</span></td>
+                <td className="mono cell-sub">@{u.username}</td>
                 <td>
-                  <span className={`pill ${u.role === 'admin' ? 'pill-menipis' : 'pill-aman'}`}>
-                    <Icon name="shield" size={12} /> {u.role}
+                  <span className={`status-tag ${u.role === 'admin' ? 'status-menipis' : 'status-aman'}`}>
+                    <span className="status-dot" />
+                    <span style={{ textTransform: 'capitalize' }}>{u.role}</span>
                   </span>
                 </td>
                 <td className="cell-sub">{tanggalJam(u.createdAt)}</td>
                 <td>
                   <div className="row-actions">
-                    <button className="icon-act" title="Edit" onClick={() => setModal({ user: u })}>
+                    <button type="button" className="icon-act" title="Edit" aria-label={`Edit ${u.name}`} onClick={() => setModal({ user: u })}>
                       <Icon name="pencil" size={15} />
                     </button>
                     <button
+                      type="button"
                       className="icon-act danger"
                       title={u.id === session.user.id ? 'Tidak bisa hapus akun sendiri' : 'Hapus'}
+                      aria-label={`Hapus ${u.name}`}
                       disabled={u.id === session.user.id}
                       onClick={() => hapus(u)}
                     >
@@ -175,7 +169,7 @@ function Users({ session }) {
           </tbody>
         </table>
       </div>
-      <p className="table-count">Admin terakhir dilindungi otomatis oleh server agar tidak bisa diturunkan atau dihapus.</p>
+      <p className="table-count">Admin terakhir dilindungi server agar tidak bisa diturunkan atau dihapus</p>
 
       {modal && <UserForm user={modal.user} onSave={simpan} onClose={() => setModal(null)} />}
     </div>
