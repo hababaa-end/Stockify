@@ -1,10 +1,10 @@
-// src/components/Products.jsx — Clean Table & Card View (Zero Pill Clutter, Fits 1280px Cleanly)
+// src/components/Products.jsx — Cohesive Monochrome + Orange Theme, CustomSelect, Bespoke Emblems
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import StatusPill from './StatusPill'
 import StockMeter from './StockMeter'
+import CategoryEmblem from './CategoryEmblem'
 import CustomSelect from './CustomSelect'
-import { getCategoryDotColor } from '../categoryVisuals'
 import { rupiah, statusStok, tanggalJam } from '../utils'
 
 function ProductForm({ product, categories, products, onSave, onClose }) {
@@ -30,10 +30,10 @@ function ProductForm({ product, categories, products, onSave, onClose }) {
     e.preventDefault()
     const nama = form.name.trim()
     const sku = form.sku.trim().toUpperCase()
-    if (!nama || !sku) return setError('Nama dan SKU wajib diisi')
+    if (!nama || !sku) return setError('Nama dan SKU wajib diisi.')
     if (products.some((p) => p.sku.toUpperCase() === sku && p.id !== product?.id))
-      return setError('SKU sudah dipakai produk lain')
-    if (!form.categoryId) return setError('Pilih kategori terlebih dahulu')
+      return setError('SKU sudah dipakai produk lain.')
+    if (!form.categoryId) return setError('Pilih kategori dulu.')
     const data = {
       name: nama,
       sku,
@@ -57,15 +57,15 @@ function ProductForm({ product, categories, products, onSave, onClose }) {
   return (
     <div className="overlay" onClick={onClose}>
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3><Icon name={product ? 'pencil' : 'plus'} size={16} /> {product ? 'Edit produk' : 'Tambah produk'}</h3>
+        <h3><Icon name={product ? 'pencil' : 'plus'} size={17} /> {product ? 'Edit Produk' : 'Tambah Produk'}</h3>
         <label>
-          Nama produk
-          <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Kardus 40x30x30" />
+          Nama Produk
+          <input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="cth: Kardus 40x30x30" />
         </label>
         <div className="form-row">
           <label>
             SKU
-            <input value={form.sku} onChange={(e) => set('sku', e.target.value)} placeholder="PKG-004" />
+            <input value={form.sku} onChange={(e) => set('sku', e.target.value)} placeholder="cth: PKG-004" />
           </label>
           <label>
             Satuan
@@ -79,41 +79,41 @@ function ProductForm({ product, categories, products, onSave, onClose }) {
             value={form.categoryId}
             onChange={(val) => set('categoryId', val)}
             options={catOptions}
-            placeholder="Pilih kategori"
+            placeholder="Pilih kategori..."
             renderValue={(o) => (
-              <span className="cat-inline">
-                <span className="cat-dot" style={{ background: getCategoryDotColor(o.category) }} />
+              <>
+                <CategoryEmblem category={o.category} size={18} variant="inline" />
                 <span>{o.label}</span>
-              </span>
+              </>
             )}
             renderOption={(o) => (
-              <span className="cat-inline">
-                <span className="cat-dot" style={{ background: getCategoryDotColor(o.category) }} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CategoryEmblem category={o.category} size={20} variant="inline" />
                 <span className="cselect-opt-label">{o.label}</span>
-              </span>
+              </div>
             )}
           />
         </label>
         <div className="form-row">
           <label>
-            {product ? 'Stok (terkunci)' : 'Stok awal'}
+            {product ? 'Stok (terkunci)' : 'Stok Awal'}
             <input type="number" min="0" value={form.stock} disabled={!!product} onChange={(e) => set('stock', e.target.value)} />
           </label>
           <label>
-            Stok minimum
+            Stok Minimum
             <input type="number" min="0" value={form.minStock} onChange={(e) => set('minStock', e.target.value)} />
           </label>
         </div>
-        {product && <p className="hint">Stok diubah melalui Stock In atau Stock Out agar riwayat pergerakan tetap tercatat.</p>}
+        {product && <p className="hint">Stok hanya bisa diubah lewat Stock In / Stock Out agar seluruh riwayat tetap tercatat rapi.</p>}
         <label>
-          Harga satuan (Rp)
+          Harga Satuan (Rp)
           <input type="number" min="0" value={form.price} onChange={(e) => set('price', e.target.value)} />
         </label>
         {error && <p className="form-error"><Icon name="alert" size={14} /> {error}</p>}
         <div className="modal-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Batal</button>
           <button type="submit" className="btn btn-primary" disabled={menyimpan}>
-            {menyimpan ? 'Menyimpan...' : product ? 'Simpan perubahan' : 'Tambah produk'}
+            {menyimpan ? 'Menyimpan...' : product ? 'Simpan Perubahan' : 'Tambah Produk'}
           </button>
         </div>
       </form>
@@ -134,15 +134,15 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
   const kategori = (id) => categories.find((c) => c.id === id)
 
   const catFilterOptions = useMemo(() => [
-    { value: 'all', label: 'Semua kategori' },
+    { value: 'all', label: 'Semua Kategori' },
     ...categories.map((c) => ({ value: c.id, label: c.name, category: c })),
   ], [categories])
 
   const sortOptions = [
-    { value: 'name', label: 'Nama A–Z' },
-    { value: 'stockAsc', label: 'Stok terendah' },
-    { value: 'stockDesc', label: 'Stok tertinggi' },
-    { value: 'priceDesc', label: 'Harga tertinggi' },
+    { value: 'name', label: 'Urut: Nama A–Z' },
+    { value: 'stockAsc', label: 'Urut: Stok Terendah' },
+    { value: 'stockDesc', label: 'Urut: Stok Tertinggi' },
+    { value: 'priceDesc', label: 'Urut: Harga Tertinggi' },
   ]
 
   const counts = useMemo(() => {
@@ -186,50 +186,50 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
   return (
     <div className="page">
       <div className="sub-head">
-        <p className="sub-head-desc">{products.length} barang terdaftar · pilih baris untuk detail dan aksi cepat</p>
-        <button type="button" className="btn btn-primary" onClick={() => setModal({})}>
-          <Icon name="plus" size={16} /> Tambah produk
+        <p className="sub-head-desc">{products.length} jenis barang terdaftar · klik item untuk detail &amp; aksi cepat</p>
+        <button className="btn btn-primary" onClick={() => setModal({})}>
+          <Icon name="plus" size={16} /> Tambah Produk
         </button>
       </div>
 
       <div className="toolbar">
         <div className="search-box">
           <Icon name="search" size={16} />
-          <input placeholder="Cari produk atau SKU" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder="Cari nama produk atau kode SKU..." value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <CustomSelect
           value={filterCat}
           onChange={setFilterCat}
           options={catFilterOptions}
           renderOption={(o) => (
-            <span className="cat-inline">
-              {o.category && <span className="cat-dot" style={{ background: getCategoryDotColor(o.category) }} />}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {o.category && <CategoryEmblem category={o.category} size={18} variant="inline" />}
               <span className="cselect-opt-label">{o.label}</span>
-            </span>
+            </div>
           )}
         />
         <CustomSelect value={sortBy} onChange={setSortBy} options={sortOptions} />
       </div>
 
       <div className="filter-bar">
-        <div className="seg-tabs" role="tablist" aria-label="Filter status stok">
+        <div className="chips">
           {[
             ['all', 'Semua', counts.all],
             ['aman', 'Aman', counts.aman],
             ['menipis', 'Menipis', counts.menipis],
             ['habis', 'Habis', counts.habis],
           ].map(([v, l, n]) => (
-            <button type="button" key={v} className={filterStatus === v ? 'active' : ''} onClick={() => setFilterStatus(v)}>
-              {l} <span className="seg-count">{n}</span>
+            <button key={v} className={`chip ${filterStatus === v ? 'active' : ''}`} onClick={() => setFilterStatus(v)}>
+              {l} <span className="chip-count">{n}</span>
             </button>
           ))}
         </div>
 
-        <div className="seg-tabs" role="group" aria-label="Mode tampilan produk">
-          <button type="button" className={viewMode === 'table' ? 'active' : ''} onClick={() => setViewMode('table')}>
+        <div className="view-toggle" role="group" aria-label="Mode tampilan produk">
+          <button className={viewMode === 'table' ? 'active' : ''} onClick={() => setViewMode('table')}>
             <Icon name="list" size={14} /> Tabel
           </button>
-          <button type="button" className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}>
+          <button className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}>
             <Icon name="layoutGrid" size={14} /> Kartu
           </button>
         </div>
@@ -238,10 +238,10 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
       {isAdmin && selected.length > 0 && (
         <div className="bulk-bar">
           <span>{selected.length} produk dipilih</span>
-          <button type="button" className="btn btn-danger btn-sm" onClick={() => hapus(selected)}>
+          <button className="btn btn-danger btn-sm" onClick={() => hapus(selected)}>
             <Icon name="trash" size={14} /> Hapus terpilih
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelected([])}>Batal</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => setSelected([])}>Batal</button>
         </div>
       )}
 
@@ -250,10 +250,10 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
           <table className="clickable-rows">
             <thead>
               <tr>
-                {isAdmin && <th style={{ width: 36 }}><input type="checkbox" checked={semuaTerpilih} onChange={toggleAll} aria-label="Pilih semua" /></th>}
+                {isAdmin && <th style={{ width: 42 }}><input type="checkbox" checked={semuaTerpilih} onChange={toggleAll} /></th>}
                 <th>Produk</th>
                 <th>Kategori</th>
-                <th className="num">Stok</th>
+                <th className="num">Stok &amp; Level</th>
                 <th className="num">Min</th>
                 <th className="num">Harga</th>
                 <th>Status</th>
@@ -265,38 +265,42 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
                 <tr>
                   <td colSpan={isAdmin ? 8 : 7}>
                     <div className="empty">
-                      <Icon name="search" size={16} /> Tidak ada produk yang cocok
-                      <button type="button" className="link-btn" onClick={resetFilter}>Reset filter</button>
+                      <Icon name="search" size={16} /> Tidak ada produk yang cocok.
+                      <button className="link-btn" onClick={resetFilter}>Reset filter</button>
                     </div>
                   </td>
                 </tr>
               )}
               {hasil.map((p) => {
                 const c = kategori(p.categoryId)
-                const isSel = selected.includes(p.id)
                 return (
-                  <tr key={p.id} className={isSel ? 'is-selected' : ''} onClick={() => setDrawerId(p.id)}>
+                  <tr key={p.id} onClick={() => setDrawerId(p.id)}>
                     {isAdmin && (
                       <td onClick={(e) => e.stopPropagation()}>
-                        <input type="checkbox" checked={isSel} onChange={() => toggleOne(p.id)} aria-label={`Pilih ${p.name}`} />
+                        <input type="checkbox" checked={selected.includes(p.id)} onChange={() => toggleOne(p.id)} />
                       </td>
                     )}
                     <td>
-                      <p className="cell-name">{p.name}</p>
-                      <span className="sku-meta">{p.sku}</span>
+                      <div className="prod-cell">
+                        <CategoryEmblem category={c} size={38} />
+                        <div className="prod-meta">
+                          <p className="cell-name">{p.name}</p>
+                          <span className="sku-code">{p.sku}</span>
+                        </div>
+                      </div>
                     </td>
                     <td>
                       {c && (
-                        <span className="cat-inline">
-                          <span className="cat-dot" style={{ background: getCategoryDotColor(c) }} />
-                          <span>{c.name}</span>
+                        <span className="cat-badge">
+                          <CategoryEmblem category={c} size={15} variant="inline" />
+                          {c.name}
                         </span>
                       )}
                     </td>
                     <td className="num">
                       <div className="stock-cell">
-                        <span className="stock-cell-top"><strong>{p.stock}</strong> <span className="cell-sub">{p.unit}</span></span>
-                        <StockMeter stock={p.stock} minStock={p.minStock} compact />
+                        <span className="stock-cell-top"><b>{p.stock}</b> <span className="cell-sub">{p.unit}</span></span>
+                        <StockMeter stock={p.stock} minStock={p.minStock} segments={8} compact />
                       </div>
                     </td>
                     <td className="num">{p.minStock}</td>
@@ -304,11 +308,11 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
                     <td><StatusPill product={p} /></td>
                     <td onClick={(e) => e.stopPropagation()}>
                       <div className="row-actions">
-                        <button type="button" className="icon-act" title="Edit" aria-label={`Edit ${p.name}`} onClick={() => setModal({ product: p })}>
+                        <button className="icon-act" title="Edit" onClick={() => setModal({ product: p })}>
                           <Icon name="pencil" size={15} />
                         </button>
                         {isAdmin && (
-                          <button type="button" className="icon-act danger" title="Hapus" aria-label={`Hapus ${p.name}`} onClick={() => hapus([p.id])}>
+                          <button className="icon-act danger" title="Hapus" onClick={() => hapus([p.id])}>
                             <Icon name="trash" size={15} />
                           </button>
                         )}
@@ -324,8 +328,8 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
         hasil.length === 0 ? (
           <div className="card">
             <div className="empty">
-              <Icon name="search" size={16} /> Tidak ada produk yang cocok
-              <button type="button" className="link-btn" onClick={resetFilter}>Reset filter</button>
+              <Icon name="search" size={16} /> Tidak ada produk yang cocok.
+              <button className="link-btn" onClick={resetFilter}>Reset filter</button>
             </div>
           </div>
         ) : (
@@ -335,32 +339,31 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
               return (
                 <div className="prod-card" key={p.id} onClick={() => setDrawerId(p.id)}>
                   <div className="prod-card-head">
-                    <span className="sku-meta" style={{ marginTop: 0 }}>{p.sku}</span>
+                    <CategoryEmblem category={c} size={40} />
                     <StatusPill product={p} />
                   </div>
                   <div>
                     <p className="prod-card-title">{p.name}</p>
-                    {c && (
-                      <span className="cat-inline" style={{ marginTop: 6 }}>
-                        <span className="cat-dot" style={{ background: getCategoryDotColor(c) }} />
-                        <span>{c.name}</span>
-                      </span>
-                    )}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                      <span className="sku-code" style={{ marginTop: 0 }}>{p.sku}</span>
+                      {c && <span className="cell-sub">· {c.name}</span>}
+                    </div>
                   </div>
                   <div className="prod-card-mid">
                     <div className="prod-card-stock">
-                      <strong>{p.stock}</strong> <span>{p.unit} (min {p.minStock})</span>
+                      <b>{p.stock}</b>
+                      <span>{p.unit} (min {p.minStock})</span>
                     </div>
-                    <StockMeter stock={p.stock} minStock={p.minStock} compact />
+                    <StockMeter stock={p.stock} minStock={p.minStock} segments={8} compact />
                   </div>
                   <div className="prod-card-foot" onClick={(e) => e.stopPropagation()}>
-                    <span className="num">{rupiah(p.price)}</span>
+                    <span className="prod-card-price">{rupiah(p.price)}</span>
                     <div className="row-actions">
-                      <button type="button" className="icon-act" title="Edit" aria-label={`Edit ${p.name}`} onClick={() => setModal({ product: p })}>
+                      <button className="icon-act" title="Edit" onClick={() => setModal({ product: p })}>
                         <Icon name="pencil" size={15} />
                       </button>
                       {isAdmin && (
-                        <button type="button" className="icon-act danger" title="Hapus" aria-label={`Hapus ${p.name}`} onClick={() => hapus([p.id])}>
+                        <button className="icon-act danger" title="Hapus" onClick={() => hapus([p.id])}>
                           <Icon name="trash" size={15} />
                         </button>
                       )}
@@ -380,41 +383,46 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
           <div className="scrim" onClick={() => setDrawerId(null)} />
           <aside className="drawer">
             <div className="drawer-head">
-              <h3>Detail produk</h3>
-              <button type="button" className="icon-btn" onClick={() => setDrawerId(null)} aria-label="Tutup detail">
-                <Icon name="x" size={16} />
+              <h3>Detail Produk</h3>
+              <button className="icon-btn" onClick={() => setDrawerId(null)} aria-label="Tutup detail">
+                <Icon name="x" size={17} />
               </button>
             </div>
 
             <div className="drawer-body">
-              <p className="drawer-sku">{drawer.sku}</p>
-              <h2 className="drawer-name">{drawer.name}</h2>
+              <div className="drawer-hero">
+                <CategoryEmblem category={drawerCat} size={48} />
+                <div>
+                  <p className="drawer-sku">{drawer.sku}</p>
+                  <h2 className="drawer-name">{drawer.name}</h2>
+                </div>
+              </div>
 
-              <div className="drawer-meta-row">
+              <div className="drawer-badges">
                 {drawerCat && (
-                  <span className="cat-inline">
-                    <span className="cat-dot" style={{ background: getCategoryDotColor(drawerCat) }} />
-                    <span>{drawerCat.name}</span>
+                  <span className="cat-badge">
+                    <CategoryEmblem category={drawerCat} size={15} variant="inline" />
+                    {drawerCat.name}
                   </span>
                 )}
                 <StatusPill product={drawer} />
               </div>
 
-              <div className="drawer-stock-box">
+              <div className="drawer-stock">
                 <div>
                   <div className="drawer-stock-num">{drawer.stock}</div>
                   <p>{drawer.unit} tersedia · batas min {drawer.minStock}</p>
                 </div>
-                <StockMeter stock={drawer.stock} minStock={drawer.minStock} />
+                <StockMeter stock={drawer.stock} minStock={drawer.minStock} segments={10} />
               </div>
 
               {onQuickStock && (
                 <div className="drawer-quick">
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => { setDrawerId(null); onQuickStock('in', drawer.id) }}>
-                    <Icon name="in" size={15} /> Stock In
+                  <button className="btn btn-accent btn-sm" onClick={() => { setDrawerId(null); onQuickStock('in', drawer.id) }}>
+                    <Icon name="in" size={14} /> Stock In
                   </button>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setDrawerId(null); onQuickStock('out', drawer.id) }}>
-                    <Icon name="out" size={15} /> Stock Out
+                  <button className="btn btn-ghost btn-sm" onClick={() => { setDrawerId(null); onQuickStock('out', drawer.id) }}>
+                    <Icon name="out" size={14} /> Stock Out
                   </button>
                 </div>
               )}
@@ -432,16 +440,19 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
 
               <h4>Transaksi terakhir</h4>
               {trxDrawer.length === 0 ? (
-                <p className="empty">Belum ada transaksi tercatat</p>
+                <p className="empty">Belum ada transaksi tercatat.</p>
               ) : (
-                <ul className="feed-list">
+                <ul className="trx-list">
                   {trxDrawer.map((t) => (
-                    <li className="feed-row" key={t.id}>
-                      <div className="feed-main">
-                        <p className="feed-title">{t.note && t.note !== '-' ? t.note : (t.type === 'in' ? 'Barang masuk' : 'Barang keluar')}</p>
-                        <p className="feed-meta">{tanggalJam(t.date)} · {t.user}</p>
+                    <li key={t.id}>
+                      <span className={`trx-ico ${t.type}`}>
+                        <Icon name={t.type === 'in' ? 'arrowDownLeft' : 'arrowUpRight'} size={14} />
+                      </span>
+                      <div className="trx-info">
+                        <p>{t.note && t.note !== '-' ? t.note : (t.type === 'in' ? 'Barang masuk' : 'Barang keluar')}</p>
+                        <span>{tanggalJam(t.date)} · {t.user}</span>
                       </div>
-                      <span className={`feed-qty ${t.type}`}>{t.type === 'in' ? '+' : '−'}{t.qty}</span>
+                      <span className={`trx-qty ${t.type}`}>{t.type === 'in' ? '+' : '−'}{t.qty}</span>
                     </li>
                   ))}
                 </ul>
@@ -449,11 +460,11 @@ function Products({ products, categories, transactions, onSave, onDelete, isAdmi
             </div>
 
             <div className="drawer-footer">
-              <button type="button" className="btn btn-primary" onClick={() => { setModal({ product: drawer }); setDrawerId(null) }}>
-                <Icon name="pencil" size={15} /> Edit produk
+              <button className="btn btn-primary" onClick={() => { setModal({ product: drawer }); setDrawerId(null) }}>
+                <Icon name="pencil" size={15} /> Edit Produk
               </button>
               {isAdmin && (
-                <button type="button" className="btn btn-danger" style={{ flex: '0 0 auto' }} onClick={() => hapus([drawer.id])} title="Hapus produk" aria-label="Hapus produk">
+                <button className="btn btn-danger" style={{ flex: '0 0 auto' }} onClick={() => hapus([drawer.id])} title="Hapus produk">
                   <Icon name="trash" size={15} />
                 </button>
               )}

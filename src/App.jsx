@@ -1,4 +1,4 @@
-// src/App.jsx — Quiet Chrome Shell (240px Sidebar + Clean 56px Page Header)
+// src/App.jsx — Transparent Sidebar + Editorial Header + Floating User Pill Menu (Reference 3)
 import { useEffect, useRef, useState } from 'react'
 import Icon from './components/Icon'
 import Sidebar from './components/Sidebar'
@@ -138,7 +138,7 @@ function App() {
     setSession({ user })
     setPage('dashboard')
     muatUlang()
-    showToast(`Masuk sebagai ${user.name}`)
+    showToast(`Selamat datang, ${user.name}!`)
   }
 
   const keluar = () => {
@@ -156,11 +156,11 @@ function App() {
     if (id) {
       const p = await api.updateProduct(id, data)
       setProducts((prev) => prev.map((x) => (x.id === id ? p : x)))
-      showToast('Produk diperbarui')
+      showToast('Produk berhasil diperbarui')
     } else {
       const p = await api.createProduct(data)
       setProducts((prev) => [p, ...prev])
-      showToast('Produk ditambahkan')
+      showToast('Produk baru ditambahkan')
     }
   }
 
@@ -172,7 +172,7 @@ function App() {
       showToast(`${removed.length} produk dihapus`, 'info', async () => {
         for (const p of removed) await api.createProduct(p)
         setProducts((prev) => [...removed, ...prev])
-        showToast('Produk dikembalikan')
+        showToast('Produk dikembalikan ke database')
       })
     } catch (e) {
       showToast(e.message, 'error')
@@ -187,7 +187,7 @@ function App() {
     } else {
       const c = await api.createCategory(data)
       setCategories((prev) => [...prev, c])
-      showToast('Kategori ditambahkan')
+      showToast('Kategori baru ditambahkan')
     }
   }
 
@@ -206,7 +206,7 @@ function App() {
       const hasil = await api.createTransaction({ type, productId, qty, note })
       setProducts((prev) => prev.map((x) => (x.id === productId ? hasil.produk : x)))
       setTransactions((prev) => [hasil.transaksi, ...prev])
-      showToast(type === 'in' ? `+${qty} ${hasil.produk.name} masuk` : `−${qty} ${hasil.produk.name} keluar`)
+      showToast(type === 'in' ? `+${qty} ${hasil.produk.name} tercatat masuk` : `−${qty} ${hasil.produk.name} tercatat keluar`)
       return null
     } catch (e) {
       return e.message
@@ -219,7 +219,7 @@ function App() {
     try {
       await api.resetDemo()
       muatUlang()
-      showToast('Data contoh dikembalikan', 'info')
+      showToast('Data demo berhasil direset', 'info')
     } catch (e) {
       showToast(e.message, 'error')
     }
@@ -245,47 +245,45 @@ function App() {
       {sidebarOpen && <div className="scrim scrim-nav" onClick={() => setSidebarOpen(false)} />}
 
       <div className="main">
-        <header className="page-header">
-          <div className="header-left">
-            <button type="button" className="hamburger" onClick={() => setSidebarOpen(true)} aria-label="Buka menu">
-              <Icon name="menu" size={18} />
+        <header className="editorial-header">
+          <div className="editorial-left">
+            <button className="hamburger" onClick={() => setSidebarOpen(true)} aria-label="Buka menu">
+              <Icon name="menu" size={19} />
             </button>
-            <h1 className="page-title">{pageTitle}</h1>
+            <h1 className="editorial-title">{pageTitle}</h1>
           </div>
 
-          <div className="header-right">
+          <div className="editorial-right">
             <button
-              type="button"
-              className="ctrl-icon-btn"
+              className="glass-icon-btn"
               onClick={toggleTheme}
-              title={theme === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
-              aria-label={theme === 'dark' ? 'Beralih ke tema terang' : 'Beralih ke tema gelap'}
+              title={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+              aria-label={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
             >
               <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
             </button>
 
             <button
-              type="button"
-              className="ctrl-icon-btn bell"
+              className="glass-icon-btn bell"
               onClick={() => navigate('produk', { status: 'menipis' })}
               title="Stok perlu perhatian"
               aria-label="Stok perlu perhatian"
             >
               <Icon name="bell" size={16} />
-              {alertCount > 0 && <span className="bell-count mono">{alertCount}</span>}
+              {alertCount > 0 && <span className="bell-badge">{alertCount}</span>}
             </button>
 
-            <div className="user-menu-wrap" ref={userMenuRef}>
+            <div className="user-pill-wrap" ref={userMenuRef}>
               <button
                 type="button"
-                className={`user-btn ${userMenuOpen ? 'open' : ''}`}
+                className={`user-pill ${userMenuOpen ? 'open' : ''}`}
                 onClick={() => setUserMenuOpen((o) => !o)}
                 aria-expanded={userMenuOpen}
                 aria-haspopup="menu"
               >
                 <span className="avatar">{inisial}</span>
-                <span className="user-btn-name">{session?.user?.name}</span>
-                <Icon name="chevronRight" size={14} className="user-btn-chev" />
+                <span className="user-pill-name">{session?.user?.name}</span>
+                <Icon name="chevronRight" size={14} className="user-pill-chev" />
               </button>
 
               {userMenuOpen && (
@@ -296,7 +294,7 @@ function App() {
                   </div>
                   {isAdmin && (
                     <button type="button" className="user-popover-item" onClick={resetDemo}>
-                      <Icon name="refresh" size={15} /> Reset data contoh
+                      <Icon name="refresh" size={15} /> Reset data demo
                     </button>
                   )}
                   <button type="button" className="user-popover-item danger" onClick={keluar}>
@@ -313,19 +311,19 @@ function App() {
             <div className="card state-card">
               <span className="spinner" aria-hidden="true" />
               <div>
-                <b>Memuat data gudang</b>
-                <p>Mengambil produk, kategori, dan transaksi terbaru</p>
+                <b>Memuat data gudang...</b>
+                <p>Mengambil produk, kategori, dan transaksi terbaru.</p>
               </div>
             </div>
           )}
           {status === 'error' && (
             <div className="card state-card">
-              <span className="state-ico"><Icon name="alert" size={18} /></span>
+              <span className="state-ico"><Icon name="alert" size={20} /></span>
               <div>
                 <b>Gagal memuat data</b>
                 <p>{errorMsg}</p>
               </div>
-              <button type="button" className="btn btn-primary" onClick={muatUlang}>
+              <button className="btn btn-primary" onClick={muatUlang}>
                 <Icon name="refresh" size={15} /> Coba lagi
               </button>
             </div>
@@ -395,11 +393,11 @@ function App() {
           </span>
           <span>{toast.msg}</span>
           {toast.undo && (
-            <button type="button" onClick={async () => { try { await toast.undo() } catch (e) { showToast(e.message, 'error') } setToast(null) }}>
-              <Icon name="undo" size={14} /> Kembalikan
+            <button onClick={async () => { try { await toast.undo() } catch (e) { showToast(e.message, 'error') } setToast(null) }}>
+              <Icon name="undo" size={14} /> Undo
             </button>
           )}
-          <button type="button" className="toast-close" onClick={() => setToast(null)} aria-label="Tutup notifikasi">
+          <button className="toast-close" onClick={() => setToast(null)} aria-label="Tutup notifikasi">
             <Icon name="x" size={14} />
           </button>
         </div>

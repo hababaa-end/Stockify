@@ -1,7 +1,8 @@
-// src/components/Categories.jsx — Quiet Uniform Lucide Icons & Category Dots
+// src/components/Categories.jsx — Bespoke Duotone Emblems + Cohesive Editorial Cards
 import { useState } from 'react'
 import Icon from './Icon'
-import { getCategoryDotColor, getCategoryIconName, THEME_PALETTE } from '../categoryVisuals'
+import CategoryEmblem from './CategoryEmblem'
+import { THEME_PALETTE } from '../categoryVisuals'
 import { rupiah } from '../utils'
 
 function CategoryForm({ category, onSave, onClose }) {
@@ -11,9 +12,11 @@ function CategoryForm({ category, onSave, onClose }) {
   const [error, setError] = useState('')
   const [menyimpan, setMenyimpan] = useState(false)
 
+  const previewCategory = { id: category?.id, name, desc, color }
+
   const submit = async (e) => {
     e.preventDefault()
-    if (!name.trim()) return setError('Nama kategori wajib diisi')
+    if (!name.trim()) return setError('Nama kategori wajib diisi.')
     setMenyimpan(true)
     try {
       await onSave({ name: name.trim(), desc: desc.trim(), color }, category?.id)
@@ -28,23 +31,32 @@ function CategoryForm({ category, onSave, onClose }) {
   return (
     <div className="overlay" onClick={onClose}>
       <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={submit}>
-        <h3><Icon name="layers" size={16} /> {category ? 'Edit kategori' : 'Tambah kategori'}</h3>
+        <h3><Icon name="layers" size={17} /> {category ? 'Edit Kategori' : 'Tambah Kategori'}</h3>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: 'var(--surface-2)', border: '1px solid var(--line)', borderRadius: 12, marginBottom: 16 }}>
+          <CategoryEmblem category={previewCategory} size={44} />
+          <div>
+            <p className="cell-name">{name.trim() || 'Pratinjau Kategori'}</p>
+            <p className="cell-sub">Emblem otomatis menyesuaikan jenis kategori</p>
+          </div>
+        </div>
+
         <label>
-          Nama kategori
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Peralatan listrik" />
+          Nama Kategori
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="cth: Peralatan Listrik" />
         </label>
         <label>
           Deskripsi
           <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Deskripsi singkat (opsional)" />
         </label>
-        <label>Warna penanda</label>
+        <label>Aksen Tonal</label>
         <div className="swatches">
           {THEME_PALETTE.map((w) => (
             <button
               type="button"
               key={w.hex}
               className={`swatch ${color === w.hex ? 'active' : ''}`}
-              style={{ background: w.hex }}
+              style={{ background: w.grad }}
               onClick={() => setColor(w.hex)}
               title={w.label}
               aria-label={`Warna ${w.label}`}
@@ -69,10 +81,10 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
   return (
     <div className="page">
       <div className="sub-head">
-        <p className="sub-head-desc">{categories.length} kategori · pilih kartu untuk memfilter produk</p>
+        <p className="sub-head-desc">{categories.length} kategori · klik kartu untuk langsung memfilter produk</p>
         {isAdmin && (
-          <button type="button" className="btn btn-primary" onClick={() => setModal({})}>
-            <Icon name="plus" size={16} /> Tambah kategori
+          <button className="btn btn-primary" onClick={() => setModal({})}>
+            <Icon name="plus" size={16} /> Tambah Kategori
           </button>
         )}
       </div>
@@ -84,23 +96,24 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
           const nilai = items.reduce((s, p) => s + p.stock * p.price, 0)
 
           return (
-            <div className="cat-card" key={c.id} onClick={() => onOpenCategory && onOpenCategory(c.id)}>
+            <div
+              className="cat-card"
+              key={c.id}
+              onClick={() => onOpenCategory && onOpenCategory(c.id)}
+            >
               <div className="cat-card-top">
                 <div className="cat-card-head">
-                  <span className="cat-dot" style={{ background: getCategoryDotColor(c) }} />
-                  <Icon name={getCategoryIconName(c)} size={16} />
+                  <CategoryEmblem category={c} size={44} />
                   <h3>{c.name}</h3>
                 </div>
                 {isAdmin && (
                   <div className="row-actions" onClick={(e) => e.stopPropagation()}>
-                    <button type="button" className="icon-act" title="Edit kategori" aria-label={`Edit ${c.name}`} onClick={() => setModal({ category: c })}>
+                    <button className="icon-act" title="Edit kategori" onClick={() => setModal({ category: c })}>
                       <Icon name="pencil" size={15} />
                     </button>
                     <button
-                      type="button"
                       className="icon-act danger"
                       title={items.length > 0 ? 'Tidak bisa dihapus selama masih dipakai produk' : 'Hapus kategori'}
-                      aria-label={`Hapus ${c.name}`}
                       onClick={() => onDelete(c.id)}
                     >
                       <Icon name="trash" size={15} />
@@ -112,12 +125,12 @@ function Categories({ categories, products, onSave, onDelete, isAdmin, onOpenCat
               <p className="cat-desc">{c.desc || 'Tanpa deskripsi'}</p>
 
               <div className="cat-metrics">
-                <span><strong>{items.length}</strong> produk · <strong>{unit.toLocaleString('id-ID')}</strong> unit</span>
-                <strong>{rupiah(nilai)}</strong>
+                <span><b>{items.length}</b> produk · <b>{unit.toLocaleString('id-ID')}</b> unit</span>
+                <span><b>{rupiah(nilai)}</b></span>
               </div>
 
               <div className="cat-card-foot">
-                <span>Lihat produk</span>
+                <span>Lihat daftar produk</span>
                 <Icon name="arrowRight" size={14} />
               </div>
             </div>

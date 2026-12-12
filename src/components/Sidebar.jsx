@@ -1,10 +1,10 @@
-// src/components/Sidebar.jsx — Quiet, dense, 4px-aligned navigation
+// src/components/Sidebar.jsx — Transparent Atmospheric Sidebar ala Reference 3 (HReazec)
 import Icon from './Icon'
 
 function Sidebar({ page, onNavigate, open, onClose, alertCount, isAdmin }) {
   const GRUP = [
     {
-      judul: 'Menu utama',
+      judul: 'Menu Utama',
       items: [
         { id: 'dashboard', icon: 'grid', label: 'Dashboard' },
         { id: 'produk', icon: 'package', label: 'Produk' },
@@ -12,7 +12,7 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, isAdmin }) {
       ],
     },
     {
-      judul: 'Pergerakan stok',
+      judul: 'Manajemen Stok',
       items: [
         { id: 'masuk', icon: 'in', label: 'Stock In' },
         { id: 'keluar', icon: 'out', label: 'Stock Out' },
@@ -26,12 +26,12 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, isAdmin }) {
   return (
     <aside className={`sidebar ${open ? 'open' : ''}`}>
       <div className="sidebar-brand">
-        <button type="button" className="brand" onClick={() => onNavigate('dashboard')}>
-          <img src="/logo.svg" alt="Stockify" className="brand-logo" />
+        <button className="brand" onClick={() => onNavigate('dashboard')}>
+          <img src="/logo.svg" alt="Logo Stockify" className="brand-logo" />
           <span className="brand-name">Stockify</span>
         </button>
-        <button type="button" className="icon-btn sidebar-close" onClick={onClose} aria-label="Tutup menu">
-          <Icon name="x" size={16} />
+        <button className="icon-btn sidebar-close" onClick={onClose} aria-label="Tutup menu">
+          <Icon name="x" size={18} />
         </button>
       </div>
 
@@ -41,15 +41,14 @@ function Sidebar({ page, onNavigate, open, onClose, alertCount, isAdmin }) {
             <p className="menu-judul">{g.judul}</p>
             {g.items.map((m) => (
               <button
-                type="button"
                 key={m.id}
                 className={`menu-item ${page === m.id ? 'active' : ''}`}
                 onClick={() => onNavigate(m.id)}
               >
-                <span className="menu-ico"><Icon name={m.icon} size={16} /></span>
-                <span className="menu-label">{m.label}</span>
+                <Icon name={m.icon} size={17} />
+                <span>{m.label}</span>
                 {m.id === 'produk' && alertCount > 0 && (
-                  <span className="menu-count mono">{alertCount}</span>
+                  <span className="menu-badge">{alertCount}</span>
                 )}
               </button>
             ))}

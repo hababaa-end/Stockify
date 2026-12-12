@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <path d="M16 3.5 27 9.75v12.5L16 28.5 5 22.25V9.75L16 3.5Z" stroke="#B85A30" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M5.5 10 16 16l10.5-6M16 16v12.2" stroke="#B85A30" stroke-width="2.2" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="copper-hex" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5A078"/>
+      <stop offset="52%" stop-color="#C4683E"/>
+      <stop offset="100%" stop-color="#6F3822"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 5 55 18.2v27.6L32 59 9 45.8V18.2L32 5Z" fill="url(#copper-hex)"/>
+  <path d="M32 16 46 23.8v16.4L32 48 18 40.2V23.8L32 16Z" fill="none" stroke="#FFF8F3" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 23.8 32 31.6l14-7.8M32 31.6V48" fill="none" stroke="#FFF8F3" stroke-width="3" stroke-linejoin="round"/>
 </svg>
